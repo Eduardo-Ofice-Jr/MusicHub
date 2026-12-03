@@ -70,7 +70,13 @@ function initEpActions() {
       });
 
       if (res.ok) {
+        const downloads = Number(card.dataset.downloads ?? 0);
         card.remove();
+        document.dispatchEvent(
+          new CustomEvent('catalog:removed', {
+            detail: { type: 'eps', downloads },
+          }),
+        );
         toast('EP removido com sucesso!', 'success');
       } else {
         const data = await res.json().catch(() => ({}));

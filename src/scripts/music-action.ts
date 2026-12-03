@@ -1,6 +1,5 @@
 import { toast } from '@/utils/toast';
 
-console.log('helo');
 function initMusicActions() {
   const container = document.getElementById('music-container');
   const deleteModal = document.getElementById(
@@ -83,7 +82,13 @@ function initMusicActions() {
       });
 
       if (res.ok) {
+        const downloads = Number(card.dataset.downloads ?? 0);
         card.remove();
+        document.dispatchEvent(
+          new CustomEvent('catalog:removed', {
+            detail: { type: 'songs', downloads },
+          }),
+        );
         toast('Música removida com sucesso!', 'success');
       } else {
         toast('Erro ao deletar do servidor.', 'error');
