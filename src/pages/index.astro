@@ -136,11 +136,7 @@ const socials = [
               rel="noopener noreferrer"
             >
               <span class="social-icon">
-                <span
-                  class="social-glyph"
-                  style={`--glyph: url('${social.icon}')`}
-                  aria-hidden="true"
-                />
+                <img src={social.icon} alt="" aria-hidden="true" />
               </span>
 
               <span class="social-copy">
@@ -373,20 +369,14 @@ const socials = [
     border-radius: 10px;
     background: #eef2ff;
     flex-shrink: 0;
-  }
 
-  .social-glyph {
-    width: 20px;
-    height: 20px;
-    background-color: var(--primary-color);
-    -webkit-mask-image: var(--glyph);
-    mask-image: var(--glyph);
-    -webkit-mask-repeat: no-repeat;
-    mask-repeat: no-repeat;
-    -webkit-mask-position: center;
-    mask-position: center;
-    -webkit-mask-size: contain;
-    mask-size: contain;
+    img {
+      width: auto;
+      height: auto;
+      max-width: 22px;
+      max-height: 22px;
+      object-fit: contain;
+    }
   }
 
   .social-copy {
