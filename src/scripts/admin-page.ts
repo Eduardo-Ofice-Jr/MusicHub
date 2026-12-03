@@ -60,11 +60,6 @@ function initAdminCatalog() {
     modal?.showModal();
   });
 
-  document.getElementById('logout-btn')?.addEventListener('click', async () => {
-    await fetch('/api/logout', { method: 'POST' });
-    window.location.href = '/login';
-  });
-
   document.addEventListener('catalog:removed', (event) => {
     const { type, downloads = 0 } = (
       event as CustomEvent<{ type: 'songs' | 'eps'; downloads?: number }>

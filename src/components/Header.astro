@@ -23,9 +23,35 @@ const isAdmin = pathname.startsWith('/admin');
       }
     </nav>
 
-    <a href="/music" class="catalog-btn">Catálogo</a>
+    {
+      isLogged && (
+        <button type="button" class="logout-btn" data-logout>
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="17"
+            height="17"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+            <path d="m16 17 5-5-5-5" />
+            <path d="M21 12H9" />
+          </svg>
+          Sair
+        </button>
+      )
+    }
   </div>
 </header>
+
+<script>
+  import '../scripts/logout.ts';
+</script>
 
 <style>
   .site-header {
@@ -34,9 +60,9 @@ const isAdmin = pathname.startsWith('/admin');
   }
 
   .header-inner {
-    display: flex;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
     align-items: center;
-    justify-content: space-between;
     gap: 1.5rem;
     width: min(90%, 979px);
     margin: 0 auto;
@@ -44,6 +70,7 @@ const isAdmin = pathname.startsWith('/admin');
   }
 
   .brand {
+    justify-self: start;
     font-family: 'Amarna', sans-serif;
     color: var(--text-main);
     font-size: 1.05rem;
@@ -54,11 +81,10 @@ const isAdmin = pathname.startsWith('/admin');
 
   .main-nav {
     display: flex;
-    align-items: stretch;
     align-self: stretch;
+    justify-self: center;
+    align-items: stretch;
     gap: clamp(1.5rem, 4vw, 2.75rem);
-    margin-left: auto;
-    margin-right: auto;
   }
 
   .main-nav a {
@@ -98,13 +124,16 @@ const isAdmin = pathname.startsWith('/admin');
     transform: scaleX(1);
   }
 
-  .catalog-btn {
-    flex-shrink: 0;
-    padding: 0.55rem 1.25rem;
-    border: 1px solid #d7dbe8;
+  .logout-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-self: end;
+    gap: 0.45rem;
+    padding: 0.55rem 1.15rem;
+    border: 1px solid #f0c9c9;
     border-radius: 999px;
     background: var(--card-bg);
-    color: var(--text-main);
+    color: #dc2626;
     font-size: 0.9rem;
     font-weight: 600;
     transition:
@@ -113,10 +142,15 @@ const isAdmin = pathname.startsWith('/admin');
       color 0.2s ease;
   }
 
-  .catalog-btn:hover {
-    border-color: #bfdbfe;
-    background: #f3f6ff;
-    color: var(--primary-color);
+  .logout-btn:hover {
+    border-color: #fca5a5;
+    background: #fef2f2;
+    color: #b91c1c;
+  }
+
+  .logout-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
   }
 
   @media (max-width: 620px) {
@@ -137,8 +171,9 @@ const isAdmin = pathname.startsWith('/admin');
       font-size: 0.85rem;
     }
 
-    .catalog-btn {
-      display: none;
+    .logout-btn {
+      padding: 0.45rem 0.85rem;
+      font-size: 0.82rem;
     }
   }
 </style>
