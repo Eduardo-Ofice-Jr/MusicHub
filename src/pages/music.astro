@@ -31,6 +31,7 @@ const tracks: Track[] = songs.map((song: any) => ({
   ),
   audioUrl: `${bucketUrl}/${song.fileKey}`,
   fileName: song.fileKey.split('/').pop() || 'audio.mp3',
+  coverUrl: song.coverUrl || '',
   downloads: song.downloads ?? 0,
 }));
 
@@ -63,7 +64,7 @@ const totalTracks = songs.length;
           <div>
             <h2 id="eps-title">EPs completos</h2>
             <p class="section-subtitle">
-              Descarrega os projectos completos em arquivo compactado (.ZIP).
+              Descarrega os projectos completos em arquivo compactado.
             </p>
           </div>
           <span class="section-note">{eps.length} EPs disponíveis</span>

@@ -55,9 +55,19 @@ function initAdminCatalog() {
   gridBtn?.addEventListener('click', () => setView('grid'));
 
   addBtn?.addEventListener('click', () => {
-    const modalId = activeTab === 'eps' ? 'ep-modal' : 'music-modal';
-    const modal = document.getElementById(modalId) as HTMLDialogElement | null;
-    modal?.showModal();
+    const modal = document.getElementById(
+      'release-modal',
+    ) as HTMLDialogElement | null;
+
+    if (!modal) return;
+
+    modal.dispatchEvent(
+      new CustomEvent('release:open', {
+        detail: { type: activeTab === 'eps' ? 'ep' : 'song' },
+      }),
+    );
+
+    if (!modal.open) modal.showModal();
   });
 
   document.addEventListener('catalog:removed', (event) => {

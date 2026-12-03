@@ -70,7 +70,7 @@ export const GET: APIRoute = async ({ url }) => {
       return new Response('EP não encontrado', { status: 404 });
     }
 
-    const fileName = ep.originalFileName || 'ep.zip';
+    const fileName = ep.originalFileName || 'ep';
     const command = new GetObjectCommand({
       Bucket: import.meta.env.R2_BUCKET_NAME,
       Key: ep.fileKey,

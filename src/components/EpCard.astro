@@ -30,7 +30,7 @@ const {
 } = Astro.props;
 
 const extension = (
-  getFileExtension(originalFileName || fileKey) || 'zip'
+  getFileExtension(originalFileName || fileKey) || 'compactado'
 ).toUpperCase();
 
 const releaseDate = new Date(releasedAt);

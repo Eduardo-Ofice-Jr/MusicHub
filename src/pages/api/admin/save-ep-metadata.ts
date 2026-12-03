@@ -44,6 +44,22 @@ export const POST: APIRoute = async ({ request, locals }) => {
     const trackCount = Math.max(Math.trunc(Number(data.trackCount) || 0), 0);
     const releasedAt = data.releasedAt ? new Date(data.releasedAt) : new Date();
 
+    const publicBase = String(import.meta.env.BUCKET_PUBLIC_URL || '').replace(
+      /\/+$/,
+      '',
+    );
+    const coverUrl =
+      typeof data.coverUrl === 'string' ? data.coverUrl.trim() : '';
+
+    if (
+      coverUrl &&
+      (!publicBase || !coverUrl.startsWith(`${publicBase}/covers/`))
+    ) {
+      return new Response(JSON.stringify({ message: 'URL de capa inválida' }), {
+        status: 400,
+      });
+    }
+
     const newEp = await Ep.create({
       title,
       description:
@@ -56,7 +72,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
           ? data.fileType
           : 'application/octet-stream',
       trackCount,
-      coverUrl: typeof data.coverUrl === 'string' ? data.coverUrl.trim() : '',
+      coverUrl,
       releasedAt: Number.isNaN(releasedAt.getTime()) ? new Date() : releasedAt,
     });
 

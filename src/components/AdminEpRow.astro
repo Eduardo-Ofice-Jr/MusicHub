@@ -8,6 +8,7 @@ interface Props {
   originalFileName: string;
   fileSize?: number;
   trackCount?: number;
+  coverUrl?: string;
   releasedAt: Date | string;
   downloads?: number;
   isAdmin?: boolean;
@@ -20,13 +21,14 @@ const {
   originalFileName,
   fileSize = 0,
   trackCount = 0,
+  coverUrl = '',
   releasedAt,
   downloads = 0,
   isAdmin = false,
 } = Astro.props;
 
 const extension = (
-  getFileExtension(originalFileName || fileKey) || 'zip'
+  getFileExtension(originalFileName || fileKey) || 'compactado'
 ).toUpperCase();
 
 const releaseDate = new Date(releasedAt);
@@ -62,21 +64,27 @@ const meta = [
   data-downloads={downloads}
 >
   <span class="item-icon" aria-hidden="true">
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width="22"
-      height="22"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="1.8"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-    >
-      <path d="M4 7V5a2 2 0 0 1 2-2h3l2 2h7a2 2 0 0 1 2 2v3"></path>
-      <path d="M3 10h18l-1.5 9.2a2 2 0 0 1-2 1.8h-11a2 2 0 0 1-2-1.8Z"></path>
-      <path d="M9 15h6"></path>
-    </svg>
+    {
+      coverUrl ? (
+        <img src={coverUrl} alt="" loading="lazy" />
+      ) : (
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="22"
+          height="22"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M4 7V5a2 2 0 0 1 2-2h3l2 2h7a2 2 0 0 1 2 2v3" />
+          <path d="M3 10h18l-1.5 9.2a2 2 0 0 1-2 1.8h-11a2 2 0 0 1-2-1.8Z" />
+          <path d="M9 15h6" />
+        </svg>
+      )
+    }
   </span>
 
   <div class="info">
@@ -200,6 +208,13 @@ const meta = [
     background: #eef1fd;
     color: var(--primary-color);
     flex-shrink: 0;
+    overflow: hidden;
+  }
+
+  .item-icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
   }
 
   .info {

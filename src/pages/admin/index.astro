@@ -6,8 +6,7 @@ import { connectDB } from '@/lib/mongodb';
 import MusicCard from '@/components/MusicCard.astro';
 import AdminEpRow from '@/components/AdminEpRow.astro';
 import DeleteMusicModal from '@/components/DeleteMusicModal.astro';
-import AddMusicModal from '@/components/AddMusicModal.astro';
-import AddEpModal from '@/components/AddEpModal.astro';
+import AddReleaseModal from '@/components/AddReleaseModal.astro';
 import DeleteEpModal from '@/components/DeleteEpModal.astro';
 
 await connectDB();
@@ -33,7 +32,8 @@ const formatNumber = (value: number) => numberFormatter.format(value);
       <div class="page-title">
         <h1>Gestão de catálogo</h1>
         <p>
-          Publica faixas, gere pacotes de EPs (.ZIP) e acompanha os downloads.
+          Publica faixas, gere pacotes de EPs em arquivo compactado e acompanha
+          os downloads.
         </p>
       </div>
 
@@ -88,7 +88,7 @@ const formatNumber = (value: number) => numberFormatter.format(value);
 
       <article class="stat-card">
         <div class="stat-copy">
-          <span class="stat-label">EPs (.ZIP) ativos</span>
+          <span class="stat-label">EPs publicados</span>
           <strong class="stat-value" id="stat-eps"
             >{formatNumber(epsCount)}</strong
           >
@@ -166,7 +166,7 @@ const formatNumber = (value: number) => numberFormatter.format(value);
           aria-controls="eps-panel"
           id="eps-tab"
         >
-          EPs (.ZIP) (<span id="eps-tab-count">{epsCount}</span>)
+          EPs (<span id="eps-tab-count">{epsCount}</span>)
         </button>
       </div>
 
@@ -243,6 +243,7 @@ const formatNumber = (value: number) => numberFormatter.format(value);
               id={String(song._id)}
               title={song.title}
               fileKey={song.fileKey}
+              coverUrl={song.coverUrl}
               releasedAt={song.releasedAt ?? song.createdAt}
               downloads={song.downloads ?? 0}
               isAdmin={true}
@@ -273,6 +274,7 @@ const formatNumber = (value: number) => numberFormatter.format(value);
               originalFileName={ep.originalFileName}
               fileSize={ep.fileSize}
               trackCount={ep.trackCount}
+              coverUrl={ep.coverUrl}
               releasedAt={ep.releasedAt}
               downloads={ep.downloads ?? 0}
               isAdmin={true}
@@ -287,9 +289,8 @@ const formatNumber = (value: number) => numberFormatter.format(value);
     </section>
   </div>
 
-  <AddMusicModal />
+  <AddReleaseModal />
   <DeleteMusicModal />
-  <AddEpModal />
   <DeleteEpModal />
 </Layout>
 

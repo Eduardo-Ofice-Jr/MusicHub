@@ -7,6 +7,7 @@ export interface Track {
   releasedAt: string;
   audioUrl: string;
   fileName: string;
+  coverUrl?: string;
   downloads: number;
 }
 
@@ -166,14 +167,18 @@ function TrackRow({
       data-id={track.id}
     >
       <div class="mp-track-head">
-        <button
-          type="button"
-          class="mp-play"
-          onClick={() => onToggle(track.id)}
-          aria-label={`${isActive && isPlaying ? 'Pausar' : 'Reproduzir'} ${track.title}`}
-        >
-          {isActive && isPlaying ? <PauseIcon /> : <PlayIcon />}
-        </button>
+        <div class={`mp-art${track.coverUrl ? ' has-cover' : ''}`}>
+          {track.coverUrl && <img src={track.coverUrl} alt="" loading="lazy" />}
+
+          <button
+            type="button"
+            class="mp-play"
+            onClick={() => onToggle(track.id)}
+            aria-label={`${isActive && isPlaying ? 'Pausar' : 'Reproduzir'} ${track.title}`}
+          >
+            {isActive && isPlaying ? <PauseIcon /> : <PlayIcon />}
+          </button>
+        </div>
 
         <div class="mp-info">
           <h3 class="mp-title">{track.title}</h3>

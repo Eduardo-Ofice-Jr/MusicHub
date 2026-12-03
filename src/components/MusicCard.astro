@@ -3,6 +3,7 @@ interface Props {
   id: string;
   title: string;
   fileKey: string;
+  coverUrl?: string;
   releasedAt?: Date | string;
   createdAt?: Date | string;
   downloads?: number;
@@ -13,6 +14,7 @@ const {
   id,
   title,
   fileKey,
+  coverUrl = '',
   releasedAt,
   createdAt,
   downloads = 0,
@@ -38,24 +40,29 @@ const downloadLabel = new Intl.NumberFormat('pt-BR').format(downloads);
   data-downloads={downloads}
 >
   <span class="item-icon" aria-hidden="true">
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width="22"
-      height="22"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="1.8"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-    >
-      <path d="M14 3v4a1 1 0 0 0 1 1h4"></path>
-      <path d="M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2Z"
-      ></path>
-      <path d="M9 15v-3.5l4-1V14"></path>
-      <circle cx="7.5" cy="15.5" r="1.5"></circle>
-      <circle cx="11.5" cy="14" r="1.5"></circle>
-    </svg>
+    {
+      coverUrl ? (
+        <img src={coverUrl} alt="" loading="lazy" />
+      ) : (
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="22"
+          height="22"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M14 3v4a1 1 0 0 0 1 1h4" />
+          <path d="M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2Z" />
+          <path d="M9 15v-3.5l4-1V14" />
+          <circle cx="7.5" cy="15.5" r="1.5" />
+          <circle cx="11.5" cy="14" r="1.5" />
+        </svg>
+      )
+    }
   </span>
 
   <div class="info">
@@ -178,6 +185,13 @@ const downloadLabel = new Intl.NumberFormat('pt-BR').format(downloads);
     background: #eef1fd;
     color: var(--primary-color);
     flex-shrink: 0;
+    overflow: hidden;
+  }
+
+  .item-icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
   }
 
   .info {
