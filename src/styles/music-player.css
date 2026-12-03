@@ -1,0 +1,266 @@
+.mp-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.mp-track {
+  padding: 1.25rem 1.5rem;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: var(--card-bg);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.mp-track:hover {
+  border-color: #cbd5e1;
+  box-shadow: 0 12px 26px -20px rgba(15, 23, 42, 0.35);
+}
+
+.mp-track.is-active {
+  border-color: #bfdbfe;
+}
+
+.mp-track-head {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.mp-play {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: #eef2ff;
+  color: var(--primary-color);
+  flex-shrink: 0;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.mp-play:hover {
+  background: #dbeafe;
+}
+
+.mp-track.is-active .mp-play {
+  background: var(--primary-color);
+  color: #fff;
+}
+
+.mp-play:focus-visible,
+.mp-download:focus-visible,
+.mp-progress:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
+}
+
+.mp-play svg {
+  width: 18px;
+  height: 18px;
+}
+
+.mp-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.mp-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mp-date {
+  margin-top: 0.15rem;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.mp-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-shrink: 0;
+}
+
+.mp-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  background: #eef2ff;
+  color: #334155;
+  font-size: 0.8rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.mp-count svg {
+  width: 14px;
+  height: 14px;
+  color: #64748b;
+}
+
+.mp-download {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.6rem 1.15rem;
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  background: var(--card-bg);
+  color: var(--primary-color);
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.mp-download:hover {
+  border-color: #bfdbfe;
+  background: #eff6ff;
+}
+
+.mp-download.is-primary {
+  border-color: var(--primary-color);
+  background: var(--primary-color);
+  color: #fff;
+}
+
+.mp-download.is-primary:hover {
+  border-color: var(--primary-hover);
+  background: var(--primary-hover);
+}
+
+.mp-download:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.mp-download svg {
+  width: 15px;
+  height: 15px;
+}
+
+.mp-progress-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.mp-time {
+  min-width: 2.75rem;
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+}
+
+.mp-time-current {
+  color: var(--primary-color);
+  font-weight: 600;
+}
+
+.mp-time-total {
+  color: var(--text-muted);
+  text-align: right;
+}
+
+.mp-progress {
+  flex: 1;
+  height: 8px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: #e9edf7;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.mp-progress:disabled {
+  cursor: default;
+}
+
+.mp-progress span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--primary-color);
+  transition: width 0.12s linear;
+}
+
+.mp-audio {
+  display: none;
+}
+
+.mp-empty {
+  padding: 2rem;
+  border: 1px dashed var(--border-color);
+  border-radius: 12px;
+  color: var(--text-muted);
+  text-align: center;
+  background: var(--card-bg);
+}
+
+@media (max-width: 700px) {
+  .mp-track {
+    padding: 1rem;
+  }
+
+  .mp-track-head {
+    flex-wrap: wrap;
+    row-gap: 0.65rem;
+  }
+
+  .mp-info {
+    flex-basis: calc(100% - 64px);
+  }
+
+  .mp-title {
+    white-space: normal;
+  }
+
+  .mp-actions {
+    width: 100%;
+    padding-left: 64px;
+    justify-content: space-between;
+  }
+}
+
+@media (max-width: 440px) {
+  .mp-actions {
+    padding-left: 0;
+    gap: 0.5rem;
+  }
+
+  .mp-count {
+    padding: 0.4rem 0.65rem;
+    font-size: 0.75rem;
+  }
+
+  .mp-download {
+    padding: 0.55rem 0.85rem;
+    font-size: 0.8rem;
+  }
+
+  .mp-time {
+    min-width: 2.4rem;
+    font-size: 0.72rem;
+  }
+}

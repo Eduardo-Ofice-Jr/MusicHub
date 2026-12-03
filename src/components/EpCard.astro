@@ -1,0 +1,331 @@
+---
+import { formatFileSize, getFileExtension } from '@/lib/archive';
+
+interface Props {
+  id: string;
+  title: string;
+  fileKey: string;
+  originalFileName: string;
+  fileSize?: number;
+  trackCount?: number;
+  coverUrl?: string;
+  releasedAt: Date | string;
+  downloads?: number;
+  isAdmin?: boolean;
+  featured?: boolean;
+}
+
+const {
+  id,
+  title,
+  fileKey,
+  originalFileName,
+  fileSize = 0,
+  trackCount = 0,
+  coverUrl = '',
+  releasedAt,
+  downloads = 0,
+  isAdmin = false,
+  featured = false,
+} = Astro.props;
+
+const extension = (
+  getFileExtension(originalFileName || fileKey) || 'zip'
+).toUpperCase();
+
+const releaseDate = new Date(releasedAt);
+const releaseYear = Number.isNaN(releaseDate.getTime())
+  ? ''
+  : releaseDate.getFullYear();
+
+const meta = [
+  trackCount > 0 ? `${trackCount} faixas` : '',
+  fileSize > 0 ? formatFileSize(fileSize) : '',
+  releaseYear ? `Lançado em ${releaseYear}` : '',
+].filter(Boolean);
+
+const downloadLabel = new Intl.NumberFormat('pt-BR').format(downloads);
+---
+
+<article class="ep-card" data-id={id} data-key={fileKey} data-title={title}>
+  <div class="ep-top">
+    <div class="ep-cover">
+      {
+        coverUrl ? (
+          <img src={coverUrl} alt={`Capa do EP ${title}`} loading="lazy" />
+        ) : (
+          <svg
+            class="ep-cover-icon"
+            xmlns="http://www.w3.org/2000/svg"
+            width="26"
+            height="26"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M4 7V5a2 2 0 0 1 2-2h3l2 2h7a2 2 0 0 1 2 2v3" />
+            <path d="M3 10h18l-1.5 9.2a2 2 0 0 1-2 1.8h-11a2 2 0 0 1-2-1.8Z" />
+            <path d="M9 15h6" />
+          </svg>
+        )
+      }
+    </div>
+
+    <div class="ep-info">
+      <div class="ep-title-row">
+        <h3 class="ep-title">{title}</h3>
+        <span class="ep-badge">{extension}</span>
+      </div>
+      {meta.length > 0 && <p class="ep-meta">{meta.join(' · ')}</p>}
+    </div>
+  </div>
+
+  <div class="ep-footer">
+    <span class="ep-downloads">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="15"
+        height="15"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M12 3v12"></path>
+        <path d="m7 10 5 5 5-5"></path>
+        <path d="M5 21h14"></path>
+      </svg>
+      <span class="ep-download-count">{downloadLabel}</span> downloads
+    </span>
+
+    <div class="ep-actions">
+      {
+        isAdmin && (
+          <>
+            <button class="ep-edit-btn" type="button">
+              Editar
+            </button>
+            <button class="ep-delete-btn" type="button">
+              Excluir
+            </button>
+          </>
+        )
+      }
+
+      <a
+        class:list={['ep-download-btn', { 'is-primary': featured }]}
+        href={`/api/eps/download?id=${id}`}
+        data-ep-download
+        data-ep-id={id}
+        data-ep-downloads={downloads}
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M12 3v12"></path>
+          <path d="m7 10 5 5 5-5"></path>
+          <path d="M5 21h14"></path>
+        </svg>
+        Baixar EP (.{extension})
+      </a>
+    </div>
+  </div>
+</article>
+
+<style>
+  .ep-card {
+    display: flex;
+    flex-direction: column;
+    padding: 1.25rem 1.5rem;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    background: var(--card-bg);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+    transition:
+      border-color 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+
+  .ep-card:hover {
+    border-color: #cbd5e1;
+    box-shadow: 0 12px 26px -20px rgba(15, 23, 42, 0.35);
+  }
+
+  .ep-top {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .ep-cover {
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 10px;
+    border: 1px solid #e7ebf5;
+    background: #eef2ff;
+    color: var(--primary-color);
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  .ep-cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .ep-info {
+    min-width: 0;
+  }
+
+  .ep-title-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .ep-title {
+    font-size: 1.15rem;
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+  }
+
+  .ep-badge {
+    padding: 0.1rem 0.45rem;
+    border: 1px solid #dbeafe;
+    border-radius: 999px;
+    background: #f1f5fd;
+    color: var(--text-muted);
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .ep-meta {
+    margin-top: 0.25rem;
+    color: var(--text-muted);
+    font-size: 0.82rem;
+  }
+
+  .ep-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.15rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border-color);
+  }
+
+  .ep-downloads {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    white-space: nowrap;
+  }
+
+  .ep-downloads svg {
+    color: var(--primary-color);
+  }
+
+  .ep-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-left: auto;
+  }
+
+  .ep-download-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.6rem 1.1rem;
+    border: 1px solid var(--border-color);
+    border-radius: 999px;
+    background: var(--card-bg);
+    color: var(--primary-color);
+    font-size: 0.85rem;
+    font-weight: 600;
+    white-space: nowrap;
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease,
+      color 0.2s ease;
+  }
+
+  .ep-download-btn:hover {
+    border-color: #bfdbfe;
+    background: #eff6ff;
+  }
+
+  .ep-download-btn.is-primary {
+    border-color: var(--primary-color);
+    background: var(--primary-color);
+    color: #fff;
+  }
+
+  .ep-download-btn.is-primary:hover {
+    border-color: var(--primary-hover);
+    background: var(--primary-hover);
+  }
+
+  .ep-edit-btn,
+  .ep-delete-btn {
+    padding: 0.35rem 0.5rem;
+    font-size: 0.8rem;
+    border-radius: 6px;
+    background: transparent;
+  }
+
+  .ep-edit-btn {
+    color: #d97706;
+  }
+
+  .ep-delete-btn {
+    color: var(--error-color);
+  }
+
+  @media (max-width: 560px) {
+    .ep-card {
+      padding: 1rem;
+    }
+
+    .ep-footer {
+      align-items: stretch;
+    }
+
+    .ep-actions {
+      width: 100%;
+      margin-left: 0;
+    }
+
+    .ep-download-btn {
+      flex: 1;
+      justify-content: center;
+    }
+  }
+</style>
