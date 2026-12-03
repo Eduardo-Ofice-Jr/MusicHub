@@ -1,157 +1,473 @@
 ---
 import Layout from '../layouts/Layout.astro';
+
+const socials = [
+  {
+    name: 'SoundCloud',
+    description: 'Ouvir faixas e EPs',
+    href: 'https://on.soundcloud.com/5VMKxLNwnRcTXskEXL',
+    icon: '/soundcloud.svg',
+  },
+  {
+    name: 'YouTube',
+    description: 'Ver videoclipes',
+    href: 'https://youtube.com/@youngnisioo?si=NWgPvL1BfH_To2l1',
+    icon: '/youtube.svg',
+  },
+  {
+    name: 'Instagram',
+    description: 'Novidades e bastidores',
+    href: 'https://www.instagram.com/ani_sio_?utm_source=qr&igsh=OTV6NGc4ZTluZW1u',
+    icon: '/instagram.svg',
+  },
+  {
+    name: 'TikTok',
+    description: 'Clipes e prévias',
+    href: 'https://www.tiktok.com/@young_nisioo?_r=1&_t=ZS-943fKuu2vPl',
+    icon: '/tiktok.svg',
+  },
+  {
+    name: 'WhatsApp',
+    description: 'Comunidade oficial',
+    href: 'https://wa.me/qr/BJ4AAYXZ2TYCB1',
+    icon: '/whatsapp.svg',
+  },
+  {
+    name: 'Facebook',
+    description: 'Atualizações e eventos',
+    href: 'https://www.facebook.com/share/1EvzYJNKCY/',
+    icon: '/facebook.svg',
+  },
+];
 ---
 
 <Layout>
-  <div class="profile card">
+  <header class="profile card">
     <div class="profile-img">
-      <img src="/profile.jpg" alt="Foto de perfil do Young Nísioo" />
+      <img src="/profile.jpg" alt="Foto de perfil do Young Nisioo" />
     </div>
+
     <div class="profile-info">
-      <h2>Young Nisioo</h2>
-      <a href="/login"><span class="badge">Rapper e Compositor</span></a>
+      <h1>Young Nisioo</h1>
+      <span class="badge">Rapper e Compositor</span>
     </div>
 
-    <div class="stats">
-      <div>
+    <div class="stats" aria-label="Estatísticas do artista">
+      <div class="stat">
         <p class="number">+59</p>
-        <p class="label">MÚSICAS</p>
+        <p class="label">Músicas</p>
       </div>
-      <div>
+      <div class="stat">
         <p class="number">+6</p>
-        <p class="label">EPS</p>
+        <p class="label">EPs</p>
       </div>
-      <div>
+      <div class="stat">
         <p class="number">+99</p>
-        <p class="label">OUVINTES MENSAIS</p>
+        <p class="label">Ouvintes</p>
       </div>
     </div>
-  </div>
+  </header>
 
-  <div class="card about">
-    <h1>Sobre o Artista</h1>
-    <p>
-      Bem-vindo ao espaço oficial de música do rapper e compositor Young Nisioo,
-      plataforma criada especialmente para aproximar o artista dos seus ouvintes
-      e tornar a sua música acessível a todos.
-    </p>
-    <p>
-      Aqui poderás encontrar e fazer download das músicas mais recentes e dos
-      projectos já lançados, tudo organizado de forma simples, rápida e segura.
-      Cada lançamento é disponibilizado directamente pelo artista, garantindo
-      autenticidade e qualidade.
-    </p>
-    <p>
-      Para além de fazeres download das músicas, esta plataforma permite que
-      conheças as redes sociais do Young Nisioo, acompanhes as novidades, fiques
-      por dentro dos próximos lançamentos e estejas sempre conectado à sua
-      jornada artística.
-    </p>
-    <p>
-      Mais do que um site de downloads, este é um ponto de encontro entre o
-      artista e os seus ouvintes.
-    </p>
-    <p>
-      Explora. Faça download. Partilha. E faz parte do movimento Young Nisioo.
-    </p>
+  <div class="content">
+    <section class="card about" aria-labelledby="about-title">
+      <h2 id="about-title">Sobre o artista</h2>
+
+      <div class="about-text">
+        <p>
+          Bem-vindo ao espaço oficial de música do rapper e compositor Young
+          Nisioo, plataforma criada especialmente para aproximar o artista dos
+          seus ouvintes e tornar a sua música acessível a todos.
+        </p>
+        <p>
+          Aqui poderás encontrar e fazer download das músicas mais recentes e
+          dos projectos já lançados, tudo organizado de forma simples, rápida e
+          segura. Cada lançamento é disponibilizado directamente pelo artista,
+          garantindo autenticidade e qualidade.
+        </p>
+        <p>
+          Para além de fazeres download das músicas, esta plataforma reúne as
+          redes sociais do Young Nisioo para que acompanhes novidades, próximos
+          lançamentos e estejas sempre conectado à sua jornada artística.
+        </p>
+        <p>
+          Mais do que um site de downloads, este é um ponto de encontro entre o
+          artista e os seus ouvintes. Explora, faz download, partilha e faz
+          parte do movimento Young Nisioo.
+        </p>
+      </div>
+
+      <div class="about-footer">
+        <span>Lançamentos oficiais e gratuitos</span>
+        <a href="/music" class="btn-primary">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M12 3v12"></path>
+            <path d="m7 10 5 5 5-5"></path>
+            <path d="M5 21h14"></path>
+          </svg>
+          Explorar músicas
+        </a>
+      </div>
+    </section>
+
+    <aside class="card socials" aria-labelledby="socials-title">
+      <h2 id="socials-title">Redes sociais</h2>
+      <p class="socials-subtitle">
+        Conecta-te directamente nos canais oficiais.
+      </p>
+
+      <div class="social-links">
+        {
+          socials.map((social) => (
+            <a
+              href={social.href}
+              class="social-link"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span class="social-icon">
+                <span
+                  class="social-glyph"
+                  style={`--glyph: url('${social.icon}')`}
+                  aria-hidden="true"
+                />
+              </span>
+
+              <span class="social-copy">
+                <span class="social-name">{social.name}</span>
+                <span class="social-description">{social.description}</span>
+              </span>
+
+              <svg
+                class="social-arrow"
+                xmlns="http://www.w3.org/2000/svg"
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M7 17 17 7" />
+                <path d="M7 7h10v10" />
+              </svg>
+            </a>
+          ))
+        }
+      </div>
+    </aside>
   </div>
 </Layout>
 
 <style>
   .profile {
     display: flex;
-    margin-block: 2rem;
-    font-family: 'Amarna', sans-serif;
-    gap: 1.25rem;
-    padding: 2rem 1.5rem;
-    @media (max-width: 768px) {
-      & {
-        flex-direction: column;
-        align-items: center;
-      }
+    align-items: center;
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+    padding: 1.75rem 2rem;
+  }
+
+  .profile-img {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    overflow: hidden;
+    flex-shrink: 0;
+    border: 1px solid var(--border-color);
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
     }
-    .profile-img {
-      width: 120px;
-      height: 120px;
-      border-radius: 50%;
-      overflow: hidden;
-      flex-shrink: 0;
-      img {
-        width: 100%;
-        height: 100%;
-        object-fit: contain;
-        overflow: hidden;
-      }
+  }
+
+  .profile-info {
+    flex: 1;
+    min-width: 0;
+
+    h1 {
+      font-family: 'Amarna', sans-serif;
+      font-size: clamp(2rem, 5vw, 2.75rem);
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
     }
-    .profile-info {
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      flex-shrink: 0;
-      h2 {
-        font-size: 1.5rem;
-        margin-bottom: 0.5rem;
-      }
-      .badge {
-        background: #dbeafe;
-        color: var(--primary-color);
-        padding: 4px 12px;
-        border-radius: 20px;
-        font-size: 0.75rem;
-        font-weight: bold;
-      }
+
+    .badge {
+      display: inline-block;
+      margin-top: 0.75rem;
+      padding: 0.3rem 0.9rem;
+      border-radius: 999px;
+      background: #dbeafe;
+      color: var(--primary-color);
+      font-size: 0.8rem;
+      font-weight: 600;
     }
   }
 
   .stats {
-    font-family: 'Livvic', sans-serif;
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    place-content: center;
-    gap: 1rem;
-    margin-left: 0.75rem;
-    flex-shrink: 1;
-    flex-grow: 1;
+    grid-template-columns: repeat(3, minmax(96px, 1fr));
+    gap: 0.75rem;
+    flex-shrink: 0;
 
-    @media (max-width: 480px) {
-      & {
-        width: 100%;
-        grid-template-columns: repeat(1, 1fr);
-        margin-left: 0;
-      }
+    .stat {
+      min-width: 104px;
+      padding: 1rem 1.25rem;
+      border-radius: 12px;
+      background: #f1f5fd;
+      text-align: center;
     }
 
-    div {
-      border-radius: 12px;
-      background: #f1f5f9;
-      padding: 1rem;
-      text-align: center;
+    .number {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--primary-color);
+      line-height: 1.2;
+    }
 
-      .number {
-        font-size: 1.25rem;
-        font-weight: 500;
-        color: var(--primary-color);
-      }
-      .label {
-        font-size: 0.75rem;
-        color: var(--text-muted);
-        text-transform: uppercase;
-        letter-spacing: 1px;
+    .label {
+      margin-top: 0.2rem;
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+  }
+
+  .content {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 1.5rem;
+  }
+
+  .about,
+  .socials {
+    padding: 2rem;
+
+    h2 {
+      font-family: 'Amarna', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+  }
+
+  .about-text {
+    margin-top: 1rem;
+
+    p {
+      margin-top: 0.9rem;
+      color: #475569;
+      font-size: 0.95rem;
+      line-height: 1.55;
+
+      &:first-child {
+        margin-top: 0;
       }
     }
   }
 
-  .about {
-    h1 {
-      font-size: 1.25rem;
-      font-family: 'Amarna', sans-serif;
-    }
-    p {
-      font-size: 1rem;
+  .about-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: 1.75rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border-color);
+
+    span {
       color: var(--text-muted);
-      line-height: 1.25rem;
-      margin-top: 0.5rem;
-      /*font-weight: 300;*/
+      font-size: 0.85rem;
+    }
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.7rem 1.3rem;
+    border-radius: 999px;
+    background: var(--primary-color);
+    color: #fff;
+    font-size: 0.9rem;
+    font-weight: 600;
+    transition:
+      background-color 0.2s,
+      transform 0.2s;
+
+    &:hover {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--primary-color);
+      outline-offset: 2px;
+    }
+  }
+
+  .socials-subtitle {
+    margin-top: 0.25rem;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+  }
+
+  .social-links {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+  }
+
+  .social-link {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0.8rem 1rem;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    background: var(--card-bg);
+    color: var(--text-main);
+    transition:
+      border-color 0.2s,
+      background-color 0.2s,
+      transform 0.2s;
+
+    &:hover {
+      border-color: #bfdbfe;
+      background: #f8faff;
+      transform: translateY(-1px);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--primary-color);
+      outline-offset: 2px;
+    }
+  }
+
+  .social-icon {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    background: #eef2ff;
+    flex-shrink: 0;
+  }
+
+  .social-glyph {
+    width: 20px;
+    height: 20px;
+    background-color: var(--primary-color);
+    -webkit-mask-image: var(--glyph);
+    mask-image: var(--glyph);
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+    -webkit-mask-size: contain;
+    mask-size: contain;
+  }
+
+  .social-copy {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .social-name {
+    font-weight: 600;
+    font-size: 0.98rem;
+    line-height: 1.3;
+  }
+
+  .social-description {
+    color: var(--text-muted);
+    font-size: 0.82rem;
+    line-height: 1.35;
+  }
+
+  .social-arrow {
+    color: var(--text-muted);
+    flex-shrink: 0;
+    transition: transform 0.2s;
+  }
+
+  .social-link:hover .social-arrow {
+    transform: translate(1px, -1px);
+    color: var(--primary-color);
+  }
+
+  @media (max-width: 900px) {
+    .content {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .profile {
+      flex-wrap: wrap;
+    }
+
+    .stats {
+      width: 100%;
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .stat {
+      min-width: 0;
+      padding: 0.85rem 0.5rem;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .profile {
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 1.5rem 1.25rem;
+    }
+
+    .profile-info {
+      h1 {
+        font-size: 1.9rem;
+      }
+    }
+
+    .about,
+    .socials {
+      padding: 1.5rem 1.25rem;
+    }
+
+    .about-footer {
+      flex-direction: column;
+      align-items: stretch;
+      text-align: center;
+    }
+
+    .btn-primary {
+      justify-content: center;
     }
   }
 </style>
