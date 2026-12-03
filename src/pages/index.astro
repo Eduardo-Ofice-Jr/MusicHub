@@ -254,6 +254,23 @@ const socials = [
     gap: 1.5rem;
   }
 
+  /* Elevação sem transform para manter o texto nítido */
+  .card.profile,
+  .card.about,
+  .card.socials {
+    transition:
+      border-color 0.25s ease,
+      box-shadow 0.25s ease;
+  }
+
+  .card.profile:hover,
+  .card.about:hover,
+  .card.socials:hover {
+    transform: none;
+    border-color: #cbd5e1;
+    box-shadow: 0 14px 30px -20px rgba(15, 23, 42, 0.35);
+  }
+
   .about,
   .socials {
     padding: 2rem;
@@ -308,12 +325,12 @@ const socials = [
     font-size: 0.9rem;
     font-weight: 600;
     transition:
-      background-color 0.2s,
-      transform 0.2s;
+      background-color 0.2s ease,
+      box-shadow 0.2s ease;
 
     &:hover {
       background: var(--primary-hover);
-      transform: translateY(-1px);
+      box-shadow: 0 8px 18px -10px rgba(37, 99, 235, 0.7);
     }
 
     &:focus-visible {
@@ -345,14 +362,14 @@ const socials = [
     background: var(--card-bg);
     color: var(--text-main);
     transition:
-      border-color 0.2s,
-      background-color 0.2s,
-      transform 0.2s;
+      border-color 0.2s ease,
+      background-color 0.2s ease,
+      box-shadow 0.2s ease;
 
     &:hover {
       border-color: #bfdbfe;
       background: #f8faff;
-      transform: translateY(-1px);
+      box-shadow: 0 8px 18px -14px rgba(37, 99, 235, 0.45);
     }
 
     &:focus-visible {
