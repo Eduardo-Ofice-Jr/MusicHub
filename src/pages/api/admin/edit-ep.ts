@@ -45,7 +45,35 @@ export const POST: APIRoute = async ({ request, locals }) => {
     }
 
     if (typeof data.coverUrl === 'string') {
-      update.coverUrl = data.coverUrl.trim();
+      const coverUrl = data.coverUrl.trim();
+      const publicBase = String(
+        import.meta.env.BUCKET_PUBLIC_URL || '',
+      ).replace(/\/+$/, '');
+
+      if (
+        coverUrl &&
+        (!publicBase || !coverUrl.startsWith(`${publicBase}/covers/`))
+      ) {
+        return new Response(
+          JSON.stringify({ message: 'URL de capa inválida' }),
+          { status: 400 },
+        );
+      }
+
+      update.coverUrl = coverUrl;
+    }
+
+    if (data.releasedAt) {
+      const releasedAt = new Date(data.releasedAt);
+
+      if (Number.isNaN(releasedAt.getTime())) {
+        return new Response(
+          JSON.stringify({ message: 'Data de lançamento inválida' }),
+          { status: 400 },
+        );
+      }
+
+      update.releasedAt = releasedAt;
     }
 
     const updatedEp: any = await Ep.findByIdAndUpdate(id, update, {

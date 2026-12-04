@@ -19,6 +19,7 @@ const dateFormatter = new Intl.DateTimeFormat('pt', {
   day: 'numeric',
   month: 'long',
   year: 'numeric',
+  timeZone: 'UTC',
 });
 
 const bucketUrl = import.meta.env.BUCKET_PUBLIC_URL || '';

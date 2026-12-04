@@ -8,6 +8,7 @@ import MusicCard from '@/components/MusicCard.astro';
 import AdminEpRow from '@/components/AdminEpRow.astro';
 import DeleteMusicModal from '@/components/DeleteMusicModal.astro';
 import AddReleaseModal from '@/components/AddReleaseModal.astro';
+import EditReleaseModal from '@/components/EditReleaseModal.astro';
 import DeleteEpModal from '@/components/DeleteEpModal.astro';
 
 await connectDB();
@@ -299,6 +300,7 @@ const formatNumber = (value: number) => numberFormatter.format(value);
             <AdminEpRow
               id={String(ep._id)}
               title={ep.title}
+              description={ep.description}
               fileKey={ep.fileKey}
               originalFileName={ep.originalFileName}
               fileSize={ep.fileSize}
@@ -319,6 +321,7 @@ const formatNumber = (value: number) => numberFormatter.format(value);
   </div>
 
   <AddReleaseModal />
+  <EditReleaseModal />
   <DeleteMusicModal />
   <DeleteEpModal />
 </Layout>

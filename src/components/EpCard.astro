@@ -36,7 +36,7 @@ const extension = (
 const releaseDate = new Date(releasedAt);
 const releaseYear = Number.isNaN(releaseDate.getTime())
   ? ''
-  : releaseDate.getFullYear();
+  : releaseDate.getUTCFullYear();
 
 const meta = [
   trackCount > 0 ? `${trackCount} faixas` : '',

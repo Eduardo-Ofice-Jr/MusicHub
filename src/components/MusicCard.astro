@@ -28,6 +28,7 @@ const dateFormatted = new Intl.DateTimeFormat('pt-BR', {
   day: 'numeric',
   month: 'long',
   year: 'numeric',
+  timeZone: 'UTC',
 }).format(releaseDate);
 const downloadLabel = new Intl.NumberFormat('pt-BR').format(downloads);
 ---
@@ -38,6 +39,9 @@ const downloadLabel = new Intl.NumberFormat('pt-BR').format(downloads);
   data-key={fileKey}
   data-title={title}
   data-downloads={downloads}
+  data-released-at={releaseDate.toISOString()}
+  data-cover-url={coverUrl}
+  data-file-name={fileKey.split('/').pop() ?? ''}
 >
   <span class="item-icon" aria-hidden="true">
     {

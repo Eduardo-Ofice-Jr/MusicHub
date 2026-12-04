@@ -23,32 +23,13 @@ function initEpActions() {
 
     const id = card.dataset.id;
     const fileKey = card.dataset.key;
-    const currentTitle = card.dataset.title;
 
     if (btn.classList.contains('edit-btn') && id) {
-      const newTitle = prompt('Novo título do EP:', currentTitle || '');
-      if (!newTitle || newTitle === currentTitle) return;
-
-      try {
-        const res = await fetch('/api/admin/edit-ep', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ id, title: newTitle }),
-        });
-
-        const data = await res.json().catch(() => ({}));
-
-        if (res.ok) {
-          const titleEl = card.querySelector('.ep-title');
-          if (titleEl) titleEl.textContent = newTitle;
-          card.dataset.title = newTitle;
-          toast('EP atualizado!', 'success');
-        } else {
-          toast(data.message || 'Erro ao atualizar o EP.', 'error');
-        }
-      } catch {
-        toast('Erro de conexão.', 'error');
-      }
+      document.dispatchEvent(
+        new CustomEvent('release:edit', {
+          detail: { type: 'ep', id, card },
+        }),
+      );
     }
 
     if (btn.classList.contains('delete-btn') && id && fileKey) {

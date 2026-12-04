@@ -23,7 +23,6 @@ function initMusicActions() {
 
     const id = card.dataset.id;
     const musicKey = card.dataset.key;
-    const currentTitle = card.dataset.title;
 
     // DOWNLOAD
     if (btn.classList.contains('download-btn')) {
@@ -45,27 +44,11 @@ function initMusicActions() {
 
     // Ação: Edit
     if (btn.classList.contains('edit-btn') && id) {
-      const newTitle = prompt('Novo título:', currentTitle || '');
-      if (!newTitle || newTitle === currentTitle) return;
-
-      try {
-        const res = await fetch('/api/admin/edit-music', {
-          method: 'POST',
-          body: JSON.stringify({ id, title: newTitle }),
-          headers: { 'Content-Type': 'application/json' },
-        });
-
-        if (res.ok) {
-          const titleEl = card.querySelector('.song-title');
-          if (titleEl) titleEl.textContent = newTitle;
-          card.dataset.title = newTitle;
-          toast('Título atualizado!', 'success');
-        } else {
-          toast('Erro ao atualizar título.', 'error');
-        }
-      } catch {
-        toast('Erro de conexão.', 'error');
-      }
+      document.dispatchEvent(
+        new CustomEvent('release:edit', {
+          detail: { type: 'song', id, card },
+        }),
+      );
     }
   });
 

@@ -4,6 +4,7 @@ import { formatFileSize, getFileExtension } from '@/lib/archive';
 interface Props {
   id: string;
   title: string;
+  description?: string;
   fileKey: string;
   originalFileName: string;
   fileSize?: number;
@@ -17,6 +18,7 @@ interface Props {
 const {
   id,
   title,
+  description = '',
   fileKey,
   originalFileName,
   fileSize = 0,
@@ -38,6 +40,7 @@ const dateFormatted = Number.isNaN(releaseDate.getTime())
       day: 'numeric',
       month: 'long',
       year: 'numeric',
+      timeZone: 'UTC',
     }).format(releaseDate);
 
 const downloadLabel = new Intl.NumberFormat('pt-BR').format(downloads);
@@ -62,6 +65,13 @@ const meta = [
   data-key={fileKey}
   data-title={title}
   data-downloads={downloads}
+  data-description={description}
+  data-track-count={trackCount}
+  data-released-at={Number.isNaN(releaseDate.getTime())
+    ? ''
+    : releaseDate.toISOString()}
+  data-cover-url={coverUrl}
+  data-file-name={originalFileName}
 >
   <span class="item-icon" aria-hidden="true">
     {
