@@ -1,0 +1,54 @@
+<dialog id="delete-ep-modal">
+  <div class="modal-content">
+    <h3>Excluir EP?</h3>
+    <p>
+      Essa ação não pode ser desfeita e removerá o arquivo compactado do
+      Cloudflare R2.
+    </p>
+    <div class="modal-actions">
+      <button id="cancel-ep-delete" class="btn-secondary">Cancelar</button>
+      <button id="confirm-ep-delete" class="btn-danger"
+        >Excluir Permanentemente</button
+      >
+    </div>
+  </div>
+</dialog>
+
+<style>
+  dialog {
+    margin: auto;
+    border: none;
+    border-radius: 12px;
+    padding: 2rem;
+    max-width: min(90vw, 420px);
+  }
+
+  dialog::backdrop {
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(4px);
+  }
+
+  .modal-actions {
+    display: flex;
+    gap: 1rem;
+    margin-top: 1.5rem;
+  }
+
+  .btn-danger {
+    background: #ef4444;
+    color: white;
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+
+  .btn-secondary {
+    background: var(--text-muted);
+    color: var(--bg-color);
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+</style>

@@ -1,49 +1,217 @@
 ---
-import Layout from '../layouts/Layout.astro';
-import MusicCard from '../components/MusicCard.astro';
+import Layout from '@/layouts/Layout.astro';
+import MusicPlayer from '@/components/MusicPlayer';
+import EpCard from '@/components/EpCard.astro';
+import type { Track } from '@/components/MusicPlayer';
 import { Song } from '@/lib/models/Song';
+import { Ep } from '@/lib/models/Ep';
 import { connectDB } from '@/lib/mongodb';
+import '@/styles/music-player.css';
 
 await connectDB();
-const songs = await Song.find().sort({ createdAt: -1 });
+
+const [songs, eps] = await Promise.all([
+  Song.find().sort({ createdAt: -1 }),
+  Ep.find().sort({ releasedAt: -1, createdAt: -1 }),
+]);
+
+const dateFormatter = new Intl.DateTimeFormat('pt', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+
+const bucketUrl = import.meta.env.BUCKET_PUBLIC_URL || '';
+
+const tracks: Track[] = songs.map((song: any) => ({
+  id: String(song._id),
+  title: song.title,
+  releasedAt: dateFormatter.format(
+    new Date(song.releasedAt ?? song.createdAt ?? Date.now()),
+  ),
+  audioUrl: `${bucketUrl}/${song.fileKey}`,
+  fileName: song.fileKey.split('/').pop() || 'audio.mp3',
+  coverUrl: song.coverUrl || '',
+  downloads: song.downloads ?? 0,
+}));
+
+const totalTracks = songs.length;
 ---
 
-<Layout title="Minha Biblioteca">
-  <h1>Lançamentos</h1>
-  <div id="music-container" class="list">
-    {
-      songs.map((song) => (
-        <MusicCard
-          id={song.id}
-          title={song.title}
-          fileKey={song.fileKey}
-          createdAt={song.createdAt}
-          isAdmin={false}
-        />
-      ))
-    }
+<Layout title="Lançamentos | Young Nisioo">
+  <header class="page-head">
+    <div>
+      <h1>Lançamentos</h1>
+      <p>Ouve as faixas diretamente no navegador ou faz o download oficial.</p>
+    </div>
 
-    {songs.length === 0 && <p>Nenhuma música encontrada.</p>}
-  </div>
+    <span class="count-badge">+{totalTracks} faixas no catálogo</span>
+  </header>
+
+  <section class="section" aria-labelledby="recent-tracks-title">
+    <div class="section-head">
+      <h2 id="recent-tracks-title">Faixas recentes</h2>
+      <span class="section-note">Formato MP3 · 320 kbps</span>
+    </div>
+
+    <MusicPlayer client:load tracks={tracks} />
+  </section>
+
+  {
+    eps.length > 0 && (
+      <section class="section" aria-labelledby="eps-title">
+        <div class="section-head section-head-stacked">
+          <div>
+            <h2 id="eps-title">EPs completos</h2>
+            <p class="section-subtitle">
+              Descarrega os projectos completos em arquivo compactado.
+            </p>
+          </div>
+          <span class="section-note">{eps.length} EPs disponíveis</span>
+        </div>
+
+        <div class="ep-grid" id="ep-list">
+          {eps.map((ep: any, index: number) => (
+            <EpCard
+              id={String(ep._id)}
+              title={ep.title}
+              fileKey={ep.fileKey}
+              originalFileName={ep.originalFileName}
+              fileSize={ep.fileSize}
+              trackCount={ep.trackCount}
+              coverUrl={ep.coverUrl}
+              releasedAt={ep.releasedAt}
+              downloads={ep.downloads ?? 0}
+              featured={index === 0}
+            />
+          ))}
+        </div>
+      </section>
+    )
+  }
 </Layout>
 
+<script>
+  function setupEpDownloads() {
+    const container = document.getElementById('ep-list');
+    if (!container) return;
+
+    container.addEventListener('click', (event) => {
+      const target = event.target as HTMLElement;
+      const link = target.closest<HTMLAnchorElement>('[data-ep-download]');
+      if (!link) return;
+
+      const card = link.closest('.ep-card');
+      const count = card?.querySelector('.ep-download-count');
+      if (!count) return;
+
+      const current = Number(link.dataset.epDownloads ?? 0);
+      const next = current + 1;
+      link.dataset.epDownloads = String(next);
+      count.textContent = new Intl.NumberFormat('pt-BR').format(next);
+    });
+  }
+
+  document.addEventListener('astro:page-load', setupEpDownloads);
+</script>
+
 <style>
-  h1 {
-    margin-bottom: 2rem;
-  }
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-    gap: 1rem;
-    padding: 2rem 0;
-  }
-  .list {
+  .page-head {
     display: flex;
-    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1.5rem;
+    margin-bottom: 2.5rem;
+
+    h1 {
+      font-family: 'Amarna', sans-serif;
+      font-size: clamp(1.9rem, 4vw, 2.25rem);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
+
+    p {
+      margin-top: 0.4rem;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+  }
+
+  .count-badge {
+    flex-shrink: 0;
+    padding: 0.45rem 0.9rem;
+    border: 1px solid #dbeafe;
+    border-radius: 999px;
+    background: #eef2ff;
+    color: var(--primary-color);
+    font-size: 0.8rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .section {
+    margin-top: 2.25rem;
+  }
+
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
     gap: 1rem;
+    margin-bottom: 1rem;
+
+    h2 {
+      font-family: 'Amarna', sans-serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+  }
+
+  .section-head-stacked {
+    align-items: flex-end;
+  }
+
+  .section-subtitle {
+    margin-top: 0.3rem;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+  }
+
+  .section-note {
+    color: var(--text-muted);
+    font-size: 0.82rem;
+    white-space: nowrap;
+  }
+
+  .ep-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+
+  @media (max-width: 820px) {
+    .ep-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .page-head {
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .section-head {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.35rem;
+    }
+
+    .section-head-stacked {
+      align-items: flex-start;
+    }
   }
 </style>
-
-<script>
-  import '../scripts/music-action.ts';
-</script>
