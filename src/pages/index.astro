@@ -71,7 +71,7 @@ const socials = [
 
     <div class="profile-info">
       <h1>Young Nisioo</h1>
-      <span class="badge">Rapper e Compositor</span>
+      <a href="/login" class="badge">Rapper e Compositor</a>
     </div>
 
     <div class="stats" aria-label="Estatísticas do artista">
@@ -235,6 +235,18 @@ const socials = [
       color: var(--primary-color);
       font-size: 0.8rem;
       font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+
+      &:hover {
+        background: #cfe2ff;
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--primary-color);
+        outline-offset: 2px;
+      }
     }
   }
 
