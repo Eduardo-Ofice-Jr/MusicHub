@@ -2,6 +2,7 @@
 import Layout from '@/layouts/Layout.astro';
 import { Song } from '@/lib/models/Song';
 import { Ep } from '@/lib/models/Ep';
+import { Listener } from '@/lib/models/Listener';
 import { connectDB } from '@/lib/mongodb';
 import MusicCard from '@/components/MusicCard.astro';
 import AdminEpRow from '@/components/AdminEpRow.astro';
@@ -12,9 +13,10 @@ import DeleteEpModal from '@/components/DeleteEpModal.astro';
 
 await connectDB();
 
-const [songs, eps] = await Promise.all([
+const [songs, eps, visitorsCount] = await Promise.all([
   Song.find().sort({ createdAt: -1 }).lean(),
   Ep.find().sort({ releasedAt: -1, createdAt: -1 }).lean(),
+  Listener.countDocuments(),
 ]);
 
 const songsCount = songs.length;
@@ -35,7 +37,7 @@ const formatNumber = (value: number) => numberFormatter.format(value);
         <h1>Gestão de catálogo</h1>
         <p>
           Publica faixas, gere pacotes de EPs em arquivo compactado e acompanha
-          downloads e reproduções.
+          downloads, reproduções e visitantes.
         </p>
       </div>
 
@@ -63,11 +65,11 @@ const formatNumber = (value: number) => numberFormatter.format(value);
 
     <section
       class="stats-grid"
-      aria-label="Resumo do catálogo e das reproduções"
+      aria-label="Resumo do catálogo, das reproduções e dos visitantes"
     >
       <article class="stat-card">
         <div class="stat-copy">
-          <span class="stat-label">Faixas publicadas</span>
+          <span class="stat-label">Músicas</span>
           <strong class="stat-value" id="stat-songs"
             >{formatNumber(songsCount)}</strong
           >
@@ -93,7 +95,7 @@ const formatNumber = (value: number) => numberFormatter.format(value);
 
       <article class="stat-card">
         <div class="stat-copy">
-          <span class="stat-label">EPs publicados</span>
+          <span class="stat-label">EPs</span>
           <strong class="stat-value" id="stat-eps"
             >{formatNumber(epsCount)}</strong
           >
@@ -120,7 +122,7 @@ const formatNumber = (value: number) => numberFormatter.format(value);
 
       <article class="stat-card">
         <div class="stat-copy">
-          <span class="stat-label">Downloads totais</span>
+          <span class="stat-label">Downloads</span>
           <strong class="stat-value is-highlight" id="stat-downloads"
             >{formatNumber(totalDownloads)}</strong
           >
@@ -165,6 +167,33 @@ const formatNumber = (value: number) => numberFormatter.format(value);
           >
             <circle cx="12" cy="12" r="9"></circle>
             <path d="m10 8 6 4-6 4Z"></path>
+          </svg>
+        </span>
+      </article>
+
+      <article class="stat-card">
+        <div class="stat-copy">
+          <span class="stat-label">Visitantes</span>
+          <strong class="stat-value" id="stat-visitors"
+            >{formatNumber(visitorsCount)}</strong
+          >
+        </div>
+        <span class="stat-icon" aria-hidden="true">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="21"
+            height="21"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
           </svg>
         </span>
       </article>
@@ -394,7 +423,7 @@ const formatNumber = (value: number) => numberFormatter.format(value);
 
   .stats-grid {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 1rem;
     margin-bottom: 1.75rem;
   }
@@ -404,12 +433,18 @@ const formatNumber = (value: number) => numberFormatter.format(value);
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
+    grid-column: span 2;
     min-height: 104px;
     padding: 1.4rem 1.6rem;
     border: 1px solid #e2e5f2;
     border-radius: 12px;
     background: var(--card-bg);
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+  }
+
+  .stat-card:nth-child(4),
+  .stat-card:nth-child(5) {
+    grid-column: span 3;
   }
 
   .stat-label {
@@ -553,6 +588,16 @@ const formatNumber = (value: number) => numberFormatter.format(value);
     .stats-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+
+    .stat-card,
+    .stat-card:nth-child(4),
+    .stat-card:nth-child(5) {
+      grid-column: auto;
+    }
+
+    .stat-card:nth-child(5) {
+      grid-column: 1 / -1;
+    }
   }
 
   @media (max-width: 560px) {
@@ -562,6 +607,10 @@ const formatNumber = (value: number) => numberFormatter.format(value);
 
     .stat-card {
       min-height: 88px;
+    }
+
+    .stat-card:nth-child(5) {
+      grid-column: auto;
     }
   }
 
