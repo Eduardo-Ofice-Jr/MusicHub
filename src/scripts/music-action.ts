@@ -66,10 +66,11 @@ function initMusicActions() {
 
       if (res.ok) {
         const downloads = Number(card.dataset.downloads ?? 0);
+        const plays = Number(card.dataset.plays ?? 0);
         card.remove();
         document.dispatchEvent(
           new CustomEvent('catalog:removed', {
-            detail: { type: 'songs', downloads },
+            detail: { type: 'songs', downloads, plays },
           }),
         );
         toast('Música removida com sucesso!', 'success');

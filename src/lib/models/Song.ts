@@ -8,6 +8,7 @@ const SongSchema = new Schema(
     coverUrl: { type: String, default: '' },
     releasedAt: { type: Date, default: Date.now },
     downloads: { type: Number, default: 0 },
+    plays: { type: Number, default: 0 },
   },
   { timestamps: true },
 );

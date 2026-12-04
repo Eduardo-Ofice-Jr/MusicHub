@@ -238,12 +238,14 @@ export default function MusicPlayer({ tracks }: MusicPlayerProps) {
 
   const audioRef = useRef<HTMLAudioElement>(null);
   const shouldPlayOnLoad = useRef(false);
+  const playRecorded = useRef(false);
   const activeTrack = tracks.find((track) => track.id === activeId) ?? null;
 
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio || !activeId) return;
 
+    playRecorded.current = false;
     setCurrentTime(0);
 
     if (shouldPlayOnLoad.current) {
@@ -266,6 +268,22 @@ export default function MusicPlayer({ tracks }: MusicPlayerProps) {
 
     shouldPlayOnLoad.current = true;
     setActiveId(id);
+  }
+
+  function registerPlay() {
+    const track = activeTrack;
+
+    if (!track || playRecorded.current) return;
+
+    playRecorded.current = true;
+
+    void fetch('/api/music/play', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: track.id }),
+    }).catch(() => {
+      // A reprodução não deve interromper a experiência de escuta.
+    });
   }
 
   function seek(id: string, seconds: number) {
@@ -361,7 +379,10 @@ export default function MusicPlayer({ tracks }: MusicPlayerProps) {
         class="mp-audio"
         src={activeTrack?.audioUrl}
         preload="metadata"
-        onPlay={() => setIsPlaying(true)}
+        onPlay={() => {
+          setIsPlaying(true);
+          registerPlay();
+        }}
         onPause={() => setIsPlaying(false)}
         onTimeUpdate={(event) =>
           setCurrentTime(event.currentTarget.currentTime)
@@ -376,6 +397,7 @@ export default function MusicPlayer({ tracks }: MusicPlayerProps) {
         onEnded={() => {
           setIsPlaying(false);
           setCurrentTime(0);
+          playRecorded.current = false;
         }}
       />
     </>

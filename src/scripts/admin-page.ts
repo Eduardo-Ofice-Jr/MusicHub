@@ -71,8 +71,16 @@ function initAdminCatalog() {
   });
 
   document.addEventListener('catalog:removed', (event) => {
-    const { type, downloads = 0 } = (
-      event as CustomEvent<{ type: 'songs' | 'eps'; downloads?: number }>
+    const {
+      type,
+      downloads = 0,
+      plays = 0,
+    } = (
+      event as CustomEvent<{
+        type: 'songs' | 'eps';
+        downloads?: number;
+        plays?: number;
+      }>
     ).detail;
 
     const countEl = document.getElementById(`${type}-tab-count`);
@@ -80,6 +88,7 @@ function initAdminCatalog() {
       type === 'songs' ? 'stat-songs' : 'stat-eps',
     );
     const totalEl = document.getElementById('stat-downloads');
+    const playsEl = document.getElementById('stat-plays');
 
     const decrement = (element: HTMLElement | null) => {
       if (!element) return;
@@ -87,15 +96,18 @@ function initAdminCatalog() {
       element.textContent = numberFormatter.format(Math.max(0, current - 1));
     };
 
+    const decrementBy = (element: HTMLElement | null, amount: number) => {
+      if (!element) return;
+      const current = Number(element.textContent?.replace(/\D/g, '')) || 0;
+      element.textContent = numberFormatter.format(
+        Math.max(0, current - amount),
+      );
+    };
+
     decrement(countEl);
     decrement(statEl);
-
-    if (totalEl) {
-      const current = Number(totalEl.textContent?.replace(/\D/g, '')) || 0;
-      totalEl.textContent = numberFormatter.format(
-        Math.max(0, current - downloads),
-      );
-    }
+    decrementBy(totalEl, downloads);
+    decrementBy(playsEl, plays);
 
     const list = document.getElementById(
       type === 'songs' ? 'music-container' : 'ep-container',

@@ -2,7 +2,6 @@
 import Layout from '@/layouts/Layout.astro';
 import { Song } from '@/lib/models/Song';
 import { Ep } from '@/lib/models/Ep';
-import { Listener } from '@/lib/models/Listener';
 import { connectDB } from '@/lib/mongodb';
 import MusicCard from '@/components/MusicCard.astro';
 import AdminEpRow from '@/components/AdminEpRow.astro';
@@ -13,10 +12,9 @@ import DeleteEpModal from '@/components/DeleteEpModal.astro';
 
 await connectDB();
 
-const [songs, eps, listenersCount] = await Promise.all([
+const [songs, eps] = await Promise.all([
   Song.find().sort({ createdAt: -1 }).lean(),
   Ep.find().sort({ releasedAt: -1, createdAt: -1 }).lean(),
-  Listener.countDocuments(),
 ]);
 
 const songsCount = songs.length;
@@ -24,6 +22,7 @@ const epsCount = eps.length;
 const totalDownloads =
   songs.reduce((total, song) => total + (song.downloads ?? 0), 0) +
   eps.reduce((total, ep) => total + (ep.downloads ?? 0), 0);
+const totalPlays = songs.reduce((total, song) => total + (song.plays ?? 0), 0);
 
 const numberFormatter = new Intl.NumberFormat('pt-BR');
 const formatNumber = (value: number) => numberFormatter.format(value);
@@ -36,7 +35,7 @@ const formatNumber = (value: number) => numberFormatter.format(value);
         <h1>Gestão de catálogo</h1>
         <p>
           Publica faixas, gere pacotes de EPs em arquivo compactado e acompanha
-          os downloads.
+          downloads e reproduções.
         </p>
       </div>
 
@@ -62,7 +61,10 @@ const formatNumber = (value: number) => numberFormatter.format(value);
       </div>
     </header>
 
-    <section class="stats-grid" aria-label="Resumo do catálogo e da audiência">
+    <section
+      class="stats-grid"
+      aria-label="Resumo do catálogo e das reproduções"
+    >
       <article class="stat-card">
         <div class="stat-copy">
           <span class="stat-label">Faixas publicadas</span>
@@ -144,9 +146,9 @@ const formatNumber = (value: number) => numberFormatter.format(value);
 
       <article class="stat-card">
         <div class="stat-copy">
-          <span class="stat-label">Ouvintes</span>
-          <strong class="stat-value" id="stat-listeners"
-            >{formatNumber(listenersCount)}</strong
+          <span class="stat-label">Reproduções</span>
+          <strong class="stat-value" id="stat-plays"
+            >{formatNumber(totalPlays)}</strong
           >
         </div>
         <span class="stat-icon" aria-hidden="true">
@@ -161,10 +163,8 @@ const formatNumber = (value: number) => numberFormatter.format(value);
             stroke-linecap="round"
             stroke-linejoin="round"
           >
-            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
-            <circle cx="9" cy="7" r="4"></circle>
-            <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
-            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="m10 8 6 4-6 4Z"></path>
           </svg>
         </span>
       </article>
@@ -276,6 +276,7 @@ const formatNumber = (value: number) => numberFormatter.format(value);
               coverUrl={song.coverUrl}
               releasedAt={song.releasedAt ?? song.createdAt}
               downloads={song.downloads ?? 0}
+              plays={song.plays ?? 0}
               isAdmin={true}
             />
           ))
