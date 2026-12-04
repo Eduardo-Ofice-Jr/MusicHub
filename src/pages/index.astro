@@ -1,5 +1,27 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import { Song } from '../lib/models/Song';
+import { Ep } from '../lib/models/Ep';
+import { connectDB } from '../lib/mongodb';
+
+await connectDB();
+
+const [songsCount, epsCount, songDownloads, epDownloads] = await Promise.all([
+  Song.countDocuments(),
+  Ep.countDocuments(),
+  Song.aggregate<{ total: number }>([
+    { $group: { _id: null, total: { $sum: '$downloads' } } },
+  ]),
+  Ep.aggregate<{ total: number }>([
+    { $group: { _id: null, total: { $sum: '$downloads' } } },
+  ]),
+]);
+
+const totalDownloads =
+  (songDownloads[0]?.total ?? 0) + (epDownloads[0]?.total ?? 0);
+
+const numberFormatter = new Intl.NumberFormat('pt-BR');
+const formatNumber = (value: number) => numberFormatter.format(value);
 
 const socials = [
   {
@@ -11,19 +33,19 @@ const socials = [
   {
     name: 'YouTube',
     description: 'Ver videoclipes',
-    href: 'https://youtube.com/@youngnisioo?si=NWgPvL1BfH_To2l1',
+    href: 'https://youtube.com/@youngnisioo',
     icon: '/youtube.svg',
   },
   {
     name: 'Instagram',
     description: 'Novidades e bastidores',
-    href: 'https://www.instagram.com/ani_sio_?utm_source=qr&igsh=OTV6NGc4ZTluZW1u',
+    href: 'https://www.instagram.com/ani_sio_',
     icon: '/instagram.svg',
   },
   {
     name: 'TikTok',
     description: 'Clipes e prévias',
-    href: 'https://www.tiktok.com/@young_nisioo?_r=1&_t=ZS-943fKuu2vPl',
+    href: 'https://www.tiktok.com/@young_nisioo',
     icon: '/tiktok.svg',
   },
   {
@@ -54,16 +76,16 @@ const socials = [
 
     <div class="stats" aria-label="Estatísticas do artista">
       <div class="stat">
-        <p class="number">+59</p>
+        <p class="number">{formatNumber(songsCount)}</p>
         <p class="label">Músicas</p>
       </div>
       <div class="stat">
-        <p class="number">+6</p>
+        <p class="number">{formatNumber(epsCount)}</p>
         <p class="label">EPs</p>
       </div>
       <div class="stat">
-        <p class="number">+99</p>
-        <p class="label">Ouvintes</p>
+        <p class="number">{formatNumber(totalDownloads)}</p>
+        <p class="label">Downloads</p>
       </div>
     </div>
   </header>
