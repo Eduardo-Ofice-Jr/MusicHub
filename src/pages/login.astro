@@ -2,96 +2,411 @@
 import Layout from '@/layouts/Layout.astro';
 ---
 
-<Layout showHeader={false}>
-  <section>
-    <form class="card" method="POST">
-      <h1>Painel Admin</h1>
-      <input type="text" name="username" placeholder="Usuário" required />
-      <input type="password" name="password" placeholder="Senha" required />
-      <button type="submit">Entrar</button>
-      <p id="error-msg" class="text-red-500 text-sm hidden text-center"></p>
-    </form>
+<Layout showHeader={false} title="Entrar no painel | Young Nisioo">
+  <section class="login-page">
+    <div class="login-shell">
+      <a class="brand" href="/" aria-label="Voltar para a página inicial">
+        <img src="/profile.jpg" alt="" width="34" height="34" />
+        <span>Young Nisioo</span>
+      </a>
+
+      <div class="login-card">
+        <header class="login-head">
+          <h1>Painel Admin</h1>
+          <p>Acesso restrito. Entre para gerir faixas, EPs e downloads.</p>
+        </header>
+
+        <form method="POST">
+          <div class="field">
+            <label for="username">Usuário</label>
+            <input
+              id="username"
+              type="text"
+              name="username"
+              placeholder="Ex.: talo"
+              autocomplete="username"
+              spellcheck="false"
+              required
+            />
+          </div>
+
+          <div class="field">
+            <div class="label-row">
+              <label for="password">Senha</label>
+              <button
+                type="button"
+                class="forgot"
+                title="Disponível em breve"
+                aria-disabled="true"
+                disabled
+              >
+                Esqueci-me da senha
+              </button>
+            </div>
+
+            <div class="password-field">
+              <input
+                id="password"
+                type="password"
+                name="password"
+                placeholder="••••••••"
+                autocomplete="current-password"
+                required
+              />
+              <button
+                type="button"
+                class="toggle-password"
+                data-toggle-password
+                aria-label="Mostrar senha"
+                aria-pressed="false"
+              >
+                <svg
+                  class="icon-eye"
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="19"
+                  height="19"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"
+                  ></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+                <svg
+                  class="icon-eye-off"
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="19"
+                  height="19"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                  hidden
+                >
+                  <path d="m2 2 20 20"></path>
+                  <path
+                    d="M6.71 6.71C3.87 8.54 2 12 2 12s3.5 7 10 7c1.5 0 2.87-.35 4.07-.94"
+                  ></path>
+                  <path
+                    d="M10.58 5.16A10.94 10.94 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-2.71 3.29"
+                  ></path>
+                  <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <p id="error-msg" class="error-msg" role="alert" hidden></p>
+
+          <button type="submit" class="submit-btn" data-submit>
+            Entrar no painel
+          </button>
+        </form>
+
+        <div class="login-footer">
+          <a href="/" class="back-link">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="17"
+              height="17"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="m12 19-7-7 7-7"></path>
+              <path d="M19 12H5"></path>
+            </svg>
+            Voltar ao início
+          </a>
+        </div>
+      </div>
+    </div>
   </section>
 </Layout>
 
 <script>
-  const form = document.querySelector('form');
-  const errorMsg = document.querySelector('#error-msg');
-
-  form?.addEventListener('submit', async (e) => {
-    e.preventDefault();
-
-    const formData = new FormData(form);
-    const data = Object.fromEntries(formData);
-
-    const response = await fetch('/api/login', {
-      method: 'POST',
-      body: JSON.stringify(data),
-      headers: { 'Content-Type': 'application/json' },
-    });
-
-    if (response.ok) {
-      window.location.href = '/admin';
-    } else {
-      const result = await response.json();
-      if (errorMsg) {
-        errorMsg.textContent = result.message;
-        errorMsg.classList.remove('hidden');
-      }
-    }
-  });
+  import '../scripts/login-page';
 </script>
 
 <style>
-  section {
+  .login-page {
+    position: fixed;
+    inset: 0;
     display: flex;
-    height: 100vh;
     align-items: center;
     justify-content: center;
+    overflow-y: auto;
+    padding: 2rem 1rem;
+    background: #f4f5fa;
   }
+
+  .login-shell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 27rem;
+    margin: auto;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin-bottom: 1.5rem;
+    color: #111827;
+    font-family: 'Amarna', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .brand img {
+    width: 2.15rem;
+    height: 2.15rem;
+    border: 1px solid #e3e5ee;
+    border-radius: 50%;
+    background: #fff;
+    object-fit: cover;
+  }
+
+  .login-card {
+    width: 100%;
+    padding: 2.5rem 2.5rem 1.75rem;
+    border: 1px solid #e3e5ee;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.05);
+  }
+
+  .login-head h1 {
+    color: #0f172a;
+    font-size: 2rem;
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    text-align: center;
+  }
+
+  .login-head p {
+    margin-top: 0.6rem;
+    color: #6b7280;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    text-align: center;
+  }
+
   form {
     display: flex;
     flex-direction: column;
+    gap: 1.15rem;
+    margin-top: 1.75rem;
+  }
+
+  .field label {
+    display: block;
+    margin-bottom: 0.45rem;
+    color: #1f2937;
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+
+  .label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
     gap: 1rem;
-    width: min(90%, 400px);
-    background-color: white;
-    padding: 1.25rem 1.5rem;
-    margin: 0 auto;
+    margin-bottom: 0.45rem;
+  }
 
-    h1 {
-      text-align: center;
+  .label-row label {
+    margin-bottom: 0;
+  }
+
+  .field input {
+    width: 100%;
+    height: 3rem;
+    padding: 0 0.95rem;
+    border: 1px solid #dfe3ec;
+    border-radius: 0.65rem;
+    background: #fff;
+    color: #0f172a;
+    font-family: inherit;
+    font-size: 0.95rem;
+    transition:
+      border-color 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+
+  .field input::placeholder {
+    color: #9aa3b2;
+  }
+
+  .field input:focus {
+    outline: none;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+  }
+
+  .password-field {
+    position: relative;
+  }
+
+  .password-field input {
+    padding-right: 2.9rem;
+  }
+
+  .toggle-password {
+    position: absolute;
+    top: 50%;
+    right: 0.45rem;
+    display: grid;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: #6b7280;
+    place-items: center;
+    transform: translateY(-50%);
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease;
+  }
+
+  .toggle-password:hover {
+    background: #f3f4f6;
+    color: #1d4ed8;
+  }
+
+  .toggle-password:focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 1px;
+  }
+
+  .toggle-password svg[hidden] {
+    display: none;
+  }
+
+  .forgot {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #1d4ed8;
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    line-height: 1.2;
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .error-msg {
+    padding: 0.6rem 0.8rem;
+    border: 1px solid #fecaca;
+    border-radius: 0.5rem;
+    background: #fef2f2;
+    color: #b91c1c;
+    font-size: 0.82rem;
+    line-height: 1.4;
+    text-align: center;
+  }
+
+  .error-msg[hidden] {
+    display: none;
+  }
+
+  .submit-btn {
+    width: 100%;
+    height: 3rem;
+    margin-top: 0.35rem;
+    padding: 0 1rem;
+    border: 0;
+    border-radius: 999px;
+    background: #1d4ed8;
+    color: #fff;
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
+    transition:
+      background-color 0.2s ease,
+      transform 0.1s ease;
+  }
+
+  .submit-btn:hover {
+    background: #1e40af;
+  }
+
+  .submit-btn:active {
+    transform: translateY(1px);
+  }
+
+  .submit-btn:focus-visible {
+    outline: 3px solid rgba(37, 99, 235, 0.35);
+    outline-offset: 2px;
+  }
+
+  .submit-btn:disabled {
+    opacity: 0.75;
+    cursor: wait;
+  }
+
+  .login-footer {
+    margin-top: 1.5rem;
+    padding-top: 1.4rem;
+    border-top: 1px solid #e8eaf1;
+    text-align: center;
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    color: #1f2937;
+    font-size: 0.88rem;
+    font-weight: 600;
+    transition: color 0.2s ease;
+  }
+
+  .back-link:hover {
+    color: #1d4ed8;
+  }
+
+  .back-link:focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  @media (max-width: 480px) {
+    .login-page {
+      padding: 1.5rem 1rem;
+    }
+
+    .login-card {
+      padding: 1.85rem 1.35rem 1.4rem;
+      border-radius: 16px;
+    }
+
+    .login-head h1 {
       font-size: 1.75rem;
-      margin-bottom: 1rem;
     }
 
-    input {
-      padding-left: 0.75rem;
-      border-radius: 0.5rem;
-      border: 1px solid var(--border-color);
-      height: 3rem;
-      font-family: 'Livvic';
-      font-size: 1rem;
-
-      &:focus {
-        outline: none;
-        border-color: var(--primary-color);
-        transition: border-color 0.3s;
-      }
-    }
-
-    button {
-      background-color: var(--primary-color);
-      height: 3rem;
-      font-size: 1rem;
-      font-family: 'Livvic';
-      transition: background-color 0.3s;
-      &:hover {
-        background-color: var(--primary-hover);
-      }
-    }
-    #error-msg {
-      color: var(--error-color);
-      font-size: 0.875rem;
+    .login-head p {
+      font-size: 0.85rem;
     }
   }
 </style>
