@@ -3,9 +3,11 @@ const { Schema, model, models } = mongoose;
 
 const UserSchema = new Schema(
   {
-    username: { type: String, required: true, unique: true },
-    password: { type: String, required: true },
-    role: { type: String, default: 'admin' },
+  username: { type: String, required: true, unique: true },
+  password: { type: String, required: true },
+  role: { type: String, default: 'admin' },
+  imageUrl: { type: String, default: '' },
+  imageUpdatedAt: { type: Date, default: null },
   },
   { timestamps: true },
 );

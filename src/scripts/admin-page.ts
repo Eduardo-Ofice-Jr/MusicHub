@@ -1,7 +1,138 @@
 import './music-action.ts';
 import './ep-action.ts';
+import { toast } from '@/utils/toast';
+import { compressCoverImage } from '@/lib/image-compression';
 
 const numberFormatter = new Intl.NumberFormat('pt-BR');
+
+function initProfileImageUpload() {
+  const fileInput = document.getElementById(
+	'profile-file-input',
+  ) as HTMLInputElement | null;
+  const previewImg = document.getElementById(
+	'profile-preview-img',
+  ) as HTMLImageElement | null;
+  const progressWrapper = document.getElementById(
+	'profile-progress',
+  ) as HTMLDivElement | null;
+  const progressBar = document.getElementById(
+	'profile-progress-bar',
+  ) as HTMLDivElement | null;
+  const progressLabel = document.getElementById(
+	'profile-progress-label',
+  ) as HTMLSpanElement | null;
+
+  if (!fileInput) return;
+
+  let previewUrl: string | null = null;
+
+  function setProgress(percent: number) {
+	if (!progressWrapper || !progressBar || !progressLabel) return;
+	progressWrapper.hidden = false;
+	const safePercent = Math.max(0, Math.min(100, Math.round(percent)));
+	progressBar.style.width = `${safePercent}%`;
+	progressLabel.textContent = `${safePercent}%`;
+  }
+
+  function hideProgress() {
+	if (progressWrapper) progressWrapper.hidden = true;
+	if (progressBar) progressBar.style.width = '0%';
+	if (progressLabel) progressLabel.textContent = '0%';
+  }
+
+  fileInput.addEventListener('change', async () => {
+	const file = fileInput.files?.[0];
+	if (!file) return;
+
+	if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+	  fileInput.value = '';
+	  toast('Envie a imagem em JPG, PNG ou WebP.', 'error');
+	  return;
+	}
+
+	// Show preview
+	if (previewUrl) URL.revokeObjectURL(previewUrl);
+	previewUrl = URL.createObjectURL(file);
+	previewImg?.setAttribute('src', previewUrl);
+
+	// Compress
+	setProgress(3);
+	const { file: preparedFile } = await compressCoverImage(file);
+
+	// Get signed URL
+	setProgress(5);
+	const signRes = await fetch('/api/admin/get-profile-upload-url', {
+	  method: 'POST',
+	  headers: { 'Content-Type': 'application/json' },
+	  body: JSON.stringify({
+		fileName: preparedFile.name,
+		fileType: preparedFile.type,
+		fileSize: preparedFile.size,
+	  }),
+	});
+
+	const signData = await signRes.json().catch(() => ({}));
+
+	if (!signRes.ok) {
+	  toast(signData.message || 'Erro ao preparar o upload.', 'error');
+	  hideProgress();
+	  return;
+	}
+
+	// Upload to R2
+	await new Promise<void>((resolve, reject) => {
+	  const xhr = new XMLHttpRequest();
+	  xhr.open('PUT', signData.signedUrl);
+	  xhr.setRequestHeader(
+		'Content-Type',
+		signData.contentType || preparedFile.type || 'image/jpeg',
+	  );
+	  xhr.upload.onprogress = (progressEvent) => {
+		if (progressEvent.lengthComputable) {
+		  setProgress(5 + (progressEvent.loaded / progressEvent.total) * 90);
+		}
+	  };
+	  xhr.onload = () => {
+		if (xhr.status >= 200 && xhr.status < 300) {
+		  resolve();
+		} else {
+		  reject(new Error(`Upload falhou (${xhr.status}).`));
+		}
+	  };
+	  xhr.onerror = () => reject(new Error('Erro de rede durante o upload.'));
+	  xhr.send(preparedFile);
+	});
+
+	setProgress(96);
+
+	// Save metadata to MongoDB
+	const saveRes = await fetch('/api/admin/save-profile-image', {
+	  method: 'POST',
+	  headers: { 'Content-Type': 'application/json' },
+	  body: JSON.stringify({ publicUrl: signData.publicUrl }),
+	});
+
+	const saveData = await saveRes.json().catch(() => ({}));
+
+	if (!saveRes.ok) {
+	  toast(saveData.message || 'Erro ao salvar a imagem.', 'error');
+	  hideProgress();
+	  return;
+	}
+
+	setProgress(100);
+	toast('Imagem de perfil atualizada com sucesso!', 'success');
+
+	// Update preview with cache-busting
+	const timestamp = Date.now();
+	previewImg?.setAttribute(
+	  'src',
+	  `${signData.publicUrl}?v=${timestamp}`,
+	);
+
+	setTimeout(hideProgress, 1500);
+  });
+}
 
 function initAdminCatalog() {
   const tabs = Array.from(
@@ -120,3 +251,4 @@ function initAdminCatalog() {
 }
 
 document.addEventListener('astro:page-load', initAdminCatalog);
+document.addEventListener('astro:page-load', initProfileImageUpload);

@@ -2,6 +2,7 @@
 import Layout from '@/layouts/Layout.astro';
 import { Song } from '@/lib/models/Song';
 import { Ep } from '@/lib/models/Ep';
+import { User } from '@/lib/models/User';
 import { Listener } from '@/lib/models/Listener';
 import { connectDB } from '@/lib/mongodb';
 import MusicCard from '@/components/MusicCard.astro';
@@ -10,13 +11,15 @@ import DeleteMusicModal from '@/components/DeleteMusicModal.astro';
 import AddReleaseModal from '@/components/AddReleaseModal.astro';
 import EditReleaseModal from '@/components/EditReleaseModal.astro';
 import DeleteEpModal from '@/components/DeleteEpModal.astro';
+import ProfileUpload from '@/components/ProfileUpload.astro';
 
 await connectDB();
 
-const [songs, eps, visitorsCount] = await Promise.all([
+const [songs, eps, visitorsCount, userProfile] = await Promise.all([
   Song.find().sort({ createdAt: -1 }).lean(),
   Ep.find().sort({ releasedAt: -1, createdAt: -1 }).lean(),
   Listener.countDocuments(),
+  User.findOne({ role: 'admin' }).lean(),
 ]);
 
 const songsCount = songs.length;
@@ -26,12 +29,20 @@ const totalDownloads =
   eps.reduce((total, ep) => total + (ep.downloads ?? 0), 0);
 const totalPlays = songs.reduce((total, song) => total + (song.plays ?? 0), 0);
 
+const profileImageUrl = userProfile?.imageUrl || '';
+const profileImageUpdatedAt = userProfile?.updatedAt || new Date();
+
 const numberFormatter = new Intl.NumberFormat('pt-BR');
 const formatNumber = (value: number) => numberFormatter.format(value);
 ---
 
 <Layout showHeader={true} title="Gestão de catálogo | Young Nisioo">
   <div class="admin-page">
+
+<ProfileUpload
+  currentImageUrl={profileImageUrl}
+  currentImageUpdatedAt={profileImageUpdatedAt}
+/>
     <header class="page-head">
       <div class="page-title">
         <h1>Gestão de catálogo</h1>

@@ -2,9 +2,14 @@
 import Layout from '../layouts/Layout.astro';
 import { Song } from '../lib/models/Song';
 import { Ep } from '../lib/models/Ep';
+import { User } from '../lib/models/User';
 import { connectDB } from '../lib/mongodb';
 
 await connectDB();
+
+const profileUser = await User.findOne().lean();
+const profileImageUrl = profileUser?.imageUrl || '';
+const profileImageTimestamp = profileUser?.imageUpdatedAt?.getTime() || Date.now();
 
 const [songsCount, epsCount, songDownloads, epDownloads] = await Promise.all([
   Song.countDocuments(),
@@ -66,7 +71,7 @@ const socials = [
 <Layout>
   <header class="profile card">
     <div class="profile-img">
-      <img src="/profile.jpg" alt="Foto de perfil do Young Nisioo" />
+      <img src={profileImageUrl ? profileImageUrl + '?v=' + profileImageTimestamp : '/profile.jpg'} alt="Foto de perfil do Young Nisioo" />
     </div>
 
     <div class="profile-info">
