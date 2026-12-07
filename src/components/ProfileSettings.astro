@@ -1,0 +1,423 @@
+---
+import {
+  SOCIAL_LINKS,
+  getSocialHref,
+  type SocialLinks,
+} from '@/lib/social-links';
+
+interface Props {
+  currentImageUrl: string;
+  currentImageUpdatedAt: Date | string | null;
+  socialLinks?: SocialLinks | null;
+}
+
+const { currentImageUrl, currentImageUpdatedAt, socialLinks } = Astro.props;
+
+const cacheBust = currentImageUpdatedAt
+  ? new Date(currentImageUpdatedAt).getTime()
+  : Date.now();
+const fullUrl = currentImageUrl
+  ? `${currentImageUrl}?v=${cacheBust}`
+  : '/profile.jpg';
+---
+
+<section class="profile-settings" aria-labelledby="profile-settings-title">
+  <div class="settings-head">
+    <h2 id="profile-settings-title">Perfil e redes sociais</h2>
+    <p>
+      Atualiza a imagem exibida na tela inicial e os links oficiais do artista.
+    </p>
+  </div>
+
+  <div class="settings-grid">
+    <div class="card image-card">
+      <div class="profile-preview">
+        <img
+          src={fullUrl}
+          alt="Pré-visualização do perfil"
+          id="profile-preview-img"
+        />
+      </div>
+
+      <div class="image-copy">
+        <h3>Imagem de perfil</h3>
+        <p>Exibida no topo da tela Início.</p>
+      </div>
+
+      <input
+        type="file"
+        id="profile-file-input"
+        accept="image/jpeg,image/png,image/webp"
+        class="sr-only"
+      />
+      <label
+        for="profile-file-input"
+        class="outline-btn"
+        id="profile-file-label"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="17"
+          height="17"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path
+            d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"
+          ></path>
+          <circle cx="12" cy="13" r="3"></circle>
+        </svg>
+        <span>Alterar imagem</span>
+      </label>
+
+      <div id="profile-progress" class="progress-wrapper" hidden>
+        <div class="progress-track">
+          <div id="profile-progress-bar" class="progress-bar"></div>
+        </div>
+        <span id="profile-progress-label">0%</span>
+      </div>
+
+      <span class="file-spec">JPG ou PNG · 800x800 px</span>
+    </div>
+
+    <form class="card links-card" id="social-links-form" novalidate>
+      <div class="links-grid">
+        {
+          SOCIAL_LINKS.map((link) => (
+            <div class="link-field">
+              <label for={`social-${link.key}`}>
+                <img src={link.icon} alt="" aria-hidden="true" />
+                <span>{link.name}</span>
+              </label>
+              <input
+                id={`social-${link.key}`}
+                name={link.key}
+                type="url"
+                inputmode="url"
+                spellcheck="false"
+                autocomplete="off"
+                placeholder={link.defaultHref}
+                value={getSocialHref(socialLinks, link.key)}
+              />
+            </div>
+          ))
+        }
+      </div>
+
+      <div class="links-footer">
+        <span class="footer-hint">Alterações refletidas na tela Início.</span>
+        <button type="submit" class="save-btn" id="save-links-btn">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="17"
+            height="17"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M20 6 9 17l-5-5"></path>
+          </svg>
+          <span>Salvar alterações</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<style>
+  .profile-settings {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .settings-head h2 {
+    font-family: 'Amarna', sans-serif;
+    font-size: clamp(1.5rem, 3vw, 1.85rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+
+  .settings-head p {
+    margin-top: 0.35rem;
+    color: var(--text-muted);
+    font-size: 0.92rem;
+  }
+
+  .settings-grid {
+    display: grid;
+    grid-template-columns: minmax(260px, 1fr) minmax(0, 2.1fr);
+    align-items: start;
+    gap: 1.25rem;
+  }
+
+  .image-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.75rem 1.5rem;
+    text-align: center;
+  }
+
+  .profile-preview img {
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1px solid var(--border-color);
+    background: #f1f5f9;
+    transition: opacity 0.2s ease;
+  }
+
+  .profile-preview img.updating {
+    opacity: 0.5;
+  }
+
+  .image-copy h3 {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text-main);
+  }
+
+  .image-copy p {
+    margin-top: 0.2rem;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    border: 0;
+  }
+
+  .outline-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    height: 2.7rem;
+    padding: 0 1.2rem;
+    border: 1px solid var(--border-color);
+    border-radius: 999px;
+    background: var(--card-bg);
+    color: var(--text-main);
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      border-color 0.2s ease,
+      color 0.2s ease,
+      background-color 0.2s ease;
+  }
+
+  .outline-btn:hover {
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+    background: #f8faff;
+  }
+
+  .outline-btn:focus-within,
+  .outline-btn:focus-visible {
+    outline: 2px solid var(--primary-color);
+    outline-offset: 2px;
+  }
+
+  .outline-btn.is-uploading {
+    opacity: 0.6;
+    pointer-events: none;
+  }
+
+  .file-spec {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+
+  .progress-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+  }
+
+  .progress-wrapper[hidden] {
+    display: none;
+  }
+
+  .progress-track {
+    flex: 1;
+    height: 6px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: #eef2ff;
+  }
+
+  .progress-bar {
+    width: 0%;
+    height: 100%;
+    border-radius: 999px;
+    background: var(--primary-color);
+    transition: width 0.2s ease;
+  }
+
+  #profile-progress-label {
+    min-width: 2.5rem;
+    text-align: right;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+
+  .links-card {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    padding: 1.75rem;
+  }
+
+  .links-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.1rem 1.5rem;
+  }
+
+  .link-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    min-width: 0;
+  }
+
+  .link-field label {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    color: var(--text-main);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .link-field label img {
+    width: 16px;
+    height: 16px;
+    object-fit: contain;
+  }
+
+  .link-field input {
+    height: 2.75rem;
+    padding: 0 0.9rem;
+    border: 1px solid var(--border-color);
+    border-radius: 0.65rem;
+    background: var(--card-bg);
+    color: var(--text-main);
+    font-family: inherit;
+    font-size: 0.9rem;
+    transition:
+      border-color 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+
+  .link-field input::placeholder {
+    color: #9aa3b2;
+  }
+
+  .link-field input:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+  }
+
+  .link-field input.is-invalid {
+    border-color: var(--error-color);
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.12);
+  }
+
+  .links-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border-color);
+  }
+
+  .footer-hint {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+  }
+
+  .save-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    height: 2.85rem;
+    padding: 0 1.4rem;
+    border-radius: 999px;
+    background: var(--primary-color);
+    color: #fff;
+    font-size: 0.9rem;
+    font-weight: 600;
+    box-shadow: 0 12px 22px -14px rgba(37, 99, 235, 0.85);
+    transition:
+      background-color 0.2s ease,
+      box-shadow 0.2s ease,
+      opacity 0.2s ease;
+  }
+
+  .save-btn:hover:not(:disabled) {
+    background: var(--primary-hover);
+    box-shadow: 0 14px 24px -14px rgba(29, 78, 216, 0.9);
+  }
+
+  .save-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  @media (max-width: 860px) {
+    .settings-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .links-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .links-card {
+      padding: 1.35rem 1.15rem;
+    }
+
+    .links-footer {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .save-btn {
+      width: 100%;
+    }
+  }
+</style>
+
+<script>
+  import '../scripts/profile-settings';
+</script>

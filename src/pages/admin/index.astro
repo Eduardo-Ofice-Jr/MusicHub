@@ -11,7 +11,8 @@ import DeleteMusicModal from '@/components/DeleteMusicModal.astro';
 import AddReleaseModal from '@/components/AddReleaseModal.astro';
 import EditReleaseModal from '@/components/EditReleaseModal.astro';
 import DeleteEpModal from '@/components/DeleteEpModal.astro';
-import ProfileUpload from '@/components/ProfileUpload.astro';
+import ProfileSettings from '@/components/ProfileSettings.astro';
+import type { SocialLinks } from '@/lib/social-links';
 
 await connectDB();
 
@@ -31,6 +32,8 @@ const totalPlays = songs.reduce((total, song) => total + (song.plays ?? 0), 0);
 
 const profileImageUrl = userProfile?.imageUrl || '';
 const profileImageUpdatedAt = userProfile?.updatedAt || new Date();
+const profileSocialLinks = (userProfile?.socialLinks ??
+  null) as SocialLinks | null;
 
 const numberFormatter = new Intl.NumberFormat('pt-BR');
 const formatNumber = (value: number) => numberFormatter.format(value);
@@ -38,11 +41,6 @@ const formatNumber = (value: number) => numberFormatter.format(value);
 
 <Layout showHeader={true} title="Gestão de catálogo | Young Nisioo">
   <div class="admin-page">
-
-<ProfileUpload
-  currentImageUrl={profileImageUrl}
-  currentImageUpdatedAt={profileImageUpdatedAt}
-/>
     <header class="page-head">
       <div class="page-title">
         <h1>Gestão de catálogo</h1>
@@ -238,6 +236,17 @@ const formatNumber = (value: number) => numberFormatter.format(value);
         >
           EPs (<span id="eps-tab-count">{epsCount}</span>)
         </button>
+        <button
+          class="tab"
+          type="button"
+          role="tab"
+          data-admin-tab="profile"
+          aria-selected="false"
+          aria-controls="profile-panel"
+          id="profile-tab"
+        >
+          Perfil e redes
+        </button>
       </div>
 
       <div
@@ -358,6 +367,20 @@ const formatNumber = (value: number) => numberFormatter.format(value);
         Nenhum EP cadastrado ainda. Use “Adicionar lançamento” na aba de EPs
         para enviar o primeiro arquivo compactado.
       </p>
+    </section>
+
+    <section
+      id="profile-panel"
+      class="tab-panel"
+      role="tabpanel"
+      aria-labelledby="profile-tab"
+      hidden
+    >
+      <ProfileSettings
+        currentImageUrl={profileImageUrl}
+        currentImageUpdatedAt={profileImageUpdatedAt}
+        socialLinks={profileSocialLinks}
+      />
     </section>
   </div>
 
