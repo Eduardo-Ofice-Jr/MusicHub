@@ -8,7 +8,6 @@ import {
   getArchiveContentType,
   getFileExtension,
   isArchiveExtension,
-  sanitizeFileName,
 } from '@/lib/archive';
 
 export const POST: APIRoute = async ({ request, locals }) => {
@@ -58,9 +57,9 @@ export const POST: APIRoute = async ({ request, locals }) => {
     );
   }
 
-  // A pasta única evita sobrescrever EPs com o mesmo nome, mantendo o
-  // arquivo original como último segmento da URL pública.
-  const key = `eps/${crypto.randomUUID()}/${sanitizeFileName(fileName)}`;
+  // Arquivo direto em eps/, sem subpasta: o UUID garante unicidade e o
+  // nome original é preservado em originalFileName no banco.
+  const key = `eps/${crypto.randomUUID()}.${extension}`;
   const contentType = getArchiveContentType(fileName, fileType);
 
   const command = new PutObjectCommand({

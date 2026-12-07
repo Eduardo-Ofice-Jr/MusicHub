@@ -31,7 +31,8 @@ const tracks: Track[] = songs.map((song: any) => ({
     new Date(song.releasedAt ?? song.createdAt ?? Date.now()),
   ),
   audioUrl: `${bucketUrl}/${song.fileKey}`,
-  fileName: song.fileKey.split('/').pop() || 'audio.mp3',
+  fileName:
+    song.originalFileName || song.fileKey.split('/').pop() || 'audio.mp3',
   coverUrl: song.coverUrl || '',
   downloads: song.downloads ?? 0,
 }));

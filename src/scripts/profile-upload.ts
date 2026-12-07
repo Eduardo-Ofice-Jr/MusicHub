@@ -138,7 +138,11 @@ function initProfileUpload() {
     setPreview(URL.createObjectURL(file), true);
 
     try {
-      const { file: preparedFile } = await compressCoverImage(file);
+      // Sempre converte para WebP: o bucket guarda apenas
+      // profiles/profile.webp (extensão e Content-Type coerentes).
+      const { file: preparedFile } = await compressCoverImage(file, {
+        forceWebp: true,
+      });
 
       setProgress(8);
 

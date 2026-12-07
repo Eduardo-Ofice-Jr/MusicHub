@@ -5,7 +5,7 @@ const EpSchema = new Schema(
   {
     title: { type: String, required: true },
     description: { type: String, default: '' },
-    fileKey: { type: String, required: true }, // eps/uuid/nome.ext
+    fileKey: { type: String, required: true }, // eps/{uuid}.{ext}
     originalFileName: { type: String, required: true },
     fileSize: { type: Number, default: 0 },
     fileType: { type: String, default: 'application/octet-stream' },

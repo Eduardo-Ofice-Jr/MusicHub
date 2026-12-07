@@ -16,6 +16,10 @@ export const POST: APIRoute = async ({ request, locals }) => {
     const title = typeof data.title === 'string' ? data.title.trim() : '';
     const fileKey =
       typeof data.musicKey === 'string' ? data.musicKey.trim() : '';
+    const originalFileName =
+      typeof data.originalFileName === 'string'
+        ? data.originalFileName.trim().slice(0, 255)
+        : '';
 
     if (!title || !fileKey) {
       return new Response(
@@ -54,6 +58,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
     const newSong = await Song.create({
       title,
       fileKey,
+      originalFileName,
       coverUrl,
       releasedAt: Number.isNaN(releasedAt.getTime()) ? new Date() : releasedAt,
     });

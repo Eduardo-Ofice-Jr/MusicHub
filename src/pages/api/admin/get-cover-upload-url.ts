@@ -2,13 +2,20 @@ import type { APIRoute } from 'astro';
 import { PutObjectCommand } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { r2, getPublicFileUrl } from '@/lib/r2';
-import { getFileExtension, sanitizeFileName } from '@/lib/archive';
+import { getFileExtension } from '@/lib/archive';
 
 const COVER_CONTENT_TYPES: Record<string, string> = {
   jpg: 'image/jpeg',
   jpeg: 'image/jpeg',
   png: 'image/png',
   webp: 'image/webp',
+};
+
+/** Extensão canônica de cada Content-Type de imagem aceito. */
+const COVER_EXTENSIONS_BY_TYPE: Record<string, string> = {
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp',
 };
 
 const MAX_COVER_SIZE = 15 * 1024 * 1024;
@@ -61,12 +68,13 @@ export const POST: APIRoute = async ({ request, locals }) => {
     );
   }
 
-  // Prefixo separado no bucket para manter faixas, EPs e capas organizados.
-  const key = `covers/${crypto.randomUUID()}/${sanitizeFileName(fileName)}`;
-  const resolvedType =
-    fileType.startsWith('image/') && fileType !== 'image/svg+xml'
-      ? fileType
-      : contentType;
+  // Arquivo direto em covers/, sem subpasta. O formato real do arquivo
+  // prevalece e define, de forma coerente, extensão e Content-Type.
+  const resolvedType = COVER_EXTENSIONS_BY_TYPE[fileType]
+    ? fileType
+    : contentType;
+  const resolvedExtension = COVER_EXTENSIONS_BY_TYPE[resolvedType] ?? extension;
+  const key = `covers/${crypto.randomUUID()}.${resolvedExtension}`;
 
   const command = new PutObjectCommand({
     Bucket: import.meta.env.R2_BUCKET_NAME,

@@ -322,6 +322,7 @@ const formatNumber = (value: number) => numberFormatter.format(value);
               id={String(song._id)}
               title={song.title}
               fileKey={song.fileKey}
+              originalFileName={song.originalFileName || ''}
               coverUrl={song.coverUrl}
               releasedAt={song.releasedAt ?? song.createdAt}
               downloads={song.downloads ?? 0}
