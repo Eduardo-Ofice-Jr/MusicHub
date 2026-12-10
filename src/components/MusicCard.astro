@@ -3,6 +3,7 @@ interface Props {
   id: string;
   title: string;
   fileKey: string;
+  originalFileName?: string;
   coverUrl?: string;
   releasedAt?: Date | string;
   createdAt?: Date | string;
@@ -15,6 +16,7 @@ const {
   id,
   title,
   fileKey,
+  originalFileName = '',
   coverUrl = '',
   releasedAt,
   createdAt,
@@ -24,6 +26,12 @@ const {
 } = Astro.props;
 
 const musicFullUrl = `${import.meta.env.BUCKET_PUBLIC_URL}/${fileKey}`;
+
+// Nome exibido/baixado: prefere o nome original enviado pelo artista e
+// cai para o último segmento da chave (compatível com chaves antigas
+// songs/{uuid}/nome.mp3 e novas songs/{uuid}.mp3).
+const downloadFileName =
+  originalFileName || fileKey.split('/').pop() || 'audio.mp3';
 
 const releaseDate = new Date(releasedAt ?? createdAt ?? Date.now());
 const dateFormatted = new Intl.DateTimeFormat('pt-BR', {
@@ -44,7 +52,7 @@ const downloadLabel = new Intl.NumberFormat('pt-BR').format(downloads);
   data-plays={plays}
   data-released-at={releaseDate.toISOString()}
   data-cover-url={coverUrl}
-  data-file-name={fileKey.split('/').pop() ?? ''}
+  data-file-name={downloadFileName}
 >
   <span class="item-icon" aria-hidden="true">
     {
@@ -87,7 +95,7 @@ const downloadLabel = new Intl.NumberFormat('pt-BR').format(downloads);
     <button
       class="download-btn action-btn"
       data-url={musicFullUrl}
-      data-filename={fileKey}
+      data-filename={downloadFileName}
     >
       <svg
         xmlns="http://www.w3.org/2000/svg"

@@ -1,12 +1,19 @@
 ---
 import Layout from '@/layouts/Layout.astro';
+import { User } from '@/lib/models/User';
+import { connectDB } from '@/lib/mongodb';
+
+await connectDB();
+
+const adminUser = await User.findOne({ role: 'admin' }).lean();
+const loginImageUrl = adminUser?.imageUrl || '';
 ---
 
 <Layout showHeader={false} title="Entrar no painel | Young Nisioo">
   <section class="login-page">
     <div class="login-shell">
       <a class="brand" href="/" aria-label="Voltar para a página inicial">
-        <img src="/profile.jpg" alt="" width="34" height="34" />
+        <img src={loginImageUrl ? loginImageUrl + '?v=' + (adminUser?.imageUpdatedAt?.getTime() || Date.now()) : '/profile.jpg'} alt="" width="34" height="34" />
         <span>Young Nisioo</span>
       </a>
 

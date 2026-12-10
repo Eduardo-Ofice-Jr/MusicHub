@@ -10,6 +10,7 @@ function initAdminCatalog() {
   const panels: Record<string, HTMLElement | null> = {
     songs: document.getElementById('songs-panel'),
     eps: document.getElementById('eps-panel'),
+    profile: document.getElementById('profile-panel'),
   };
   const viewToggle = document.getElementById('view-toggle');
   const musicContainer = document.getElementById('music-container');

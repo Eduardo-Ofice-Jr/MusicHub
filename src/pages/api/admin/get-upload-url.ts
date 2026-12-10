@@ -2,7 +2,7 @@ import type { APIRoute } from 'astro';
 import { PutObjectCommand } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { r2 } from '@/lib/r2';
-import { getFileExtension, sanitizeFileName } from '@/lib/archive';
+import { getFileExtension } from '@/lib/archive';
 import {
   AUDIO_EXTENSIONS,
   MAX_AUDIO_SIZE,
@@ -57,8 +57,8 @@ export const POST: APIRoute = async ({ request, locals }) => {
     );
   }
 
-  // Pasta única por faixa para evitar colisões de nomes no bucket.
-  const key = `songs/${crypto.randomUUID()}/${sanitizeFileName(fileName)}`;
+  // Arquivo direto em songs/, sem subpasta: o UUID garante unicidade.
+  const key = `songs/${crypto.randomUUID()}.${extension}`;
   const contentType = getAudioContentType(fileName, fileType);
 
   const command = new PutObjectCommand({

@@ -445,6 +445,7 @@ function initReleaseModal() {
               releasedAt: releasedAt || undefined,
               coverUrl,
               musicKey: signData.key,
+              originalFileName: file.name,
             };
 
       const saveRes = await fetch(saveEndpoint, {

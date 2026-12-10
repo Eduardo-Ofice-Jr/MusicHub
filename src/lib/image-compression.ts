@@ -17,8 +17,18 @@ export interface CoverCompressionResult {
   compressed: boolean;
 }
 
+export interface ImageCompressionOptions {
+  /**
+   * Converte para WebP mesmo quando o arquivo já está leve. Usado pela
+   * imagem de perfil, que precisa de um formato fixo no bucket
+   * (`profiles/profile.webp`).
+   */
+  forceWebp?: boolean;
+}
+
 export async function compressCoverImage(
   file: File,
+  options: ImageCompressionOptions = {},
 ): Promise<CoverCompressionResult> {
   if (!file.type.startsWith('image/') || file.type === 'image/gif') {
     return { file, compressed: false };
@@ -37,7 +47,9 @@ export async function compressCoverImage(
     const largestSide = Math.max(bitmap.width, bitmap.height);
     const scale = Math.min(1, MAX_DIMENSION / largestSide);
     const needsResize = scale < 1;
-    const needsCompression = file.size > COMPRESSION_THRESHOLD;
+    const needsCompression =
+      file.size > COMPRESSION_THRESHOLD ||
+      (options.forceWebp === true && file.type !== 'image/webp');
 
     if (!needsResize && !needsCompression) {
       return { file, compressed: false };
@@ -71,7 +83,9 @@ export async function compressCoverImage(
       blob = await canvasToBlob(canvas, 'image/jpeg', INITIAL_QUALITY);
     }
 
-    if (!blob || blob.size >= file.size) {
+    // Com forceWebp o WebP é aceito mesmo que fique maior que o original,
+    // para garantir o formato único esperado pelo fluxo de perfil.
+    if (!blob || (blob.size >= file.size && options.forceWebp !== true)) {
       return { file, compressed: false };
     }
 
